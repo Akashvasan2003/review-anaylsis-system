@@ -1,0 +1,2814 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReviewIQ Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+    }
+    .hover-elevate:hover {
+      transform: translateY(-5px);
+    }
+    .transition-soft {
+      transition: all 0.25s ease;
+    }
+    .dark-mode {
+      background: #0f172a;
+      color: #e2e8f0;
+    }
+    .dark-mode .glass-card {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+    .dark-mode .bg-white {
+      background-color: #111827 !important;
+    }
+    .dark-mode .bg-slate-50,
+    .dark-mode .bg-slate-100,
+    .dark-mode .bg-slate-200 {
+      background-color: #1e293b !important;
+    }
+    .dark-mode .text-slate-900 {
+      color: #f8fafc !important;
+    }
+    .dark-mode .text-slate-700,
+    .dark-mode .text-slate-600,
+    .dark-mode .text-slate-500,
+    .dark-mode .text-slate-400 {
+      color: #cbd5e1 !important;
+    }
+    .dark-mode .border-slate-200 {
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-900">
+  <div class="max-w-[1600px] mx-auto px-4 py-6">
+    <!-- Top Navigation Bar -->
+    <header class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mb-6">
+      <div class="flex items-center gap-3">
+        <div class="bg-slate-900 text-white rounded-2xl px-4 py-2 font-semibold shadow-sm">
+          ReviewIQ
+        </div>
+        <div class="text-slate-600">Customer Review Intelligence</div>
+      </div>
+      <div class="flex flex-1 items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <label class="sr-only" for="search">Search reviews</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-3 flex items-center text-slate-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 3.5a7.5 7.5 0 0013.15 13.15z" />
+              </svg>
+            </span>
+            <input id="search" type="search" placeholder="Search reviews, products, platforms" class="w-full rounded-2xl border border-slate-200 bg-white pl-11 pr-4 py-3 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />
+          </div>
+        </div>
+        <button type="button" class="button-demo rounded-2xl border border-slate-200 bg-white p-3 text-slate-600 shadow-sm hover:bg-slate-50 transition-soft" data-demo="Notifications clicked" aria-label="Notifications">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 00-3 0v.68C7.64 5.36 6 7.929 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+          </svg>
+        </button>
+        <div class="rounded-full overflow-hidden ring-1 ring-slate-200">
+          <img src="https://images.unsplash.com/photo-1527430253228-e93688616381?auto=format&fit=crop&w=64&q=80" alt="Profile avatar" class="h-11 w-11 object-cover" />
+        </div>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 xl:grid-cols-[280px_minmax(0,1fr)] gap-6">
+      <!-- Sidebar Navigation -->
+      <aside class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+        <nav class="space-y-2">
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl bg-slate-900 text-white px-4 py-3 font-medium shadow-sm transition-soft" data-target="dashboard-section">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M13 5v6h6m-6 0l-7 7h14l-7-7z" />
+            </svg>
+            Dashboard
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="reviews-section">
+            <span class="text-slate-400">📝</span> Reviews
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="sentiment-section">
+            <span class="text-slate-400">📊</span> Sentiment Analysis
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="products-section">
+            <span class="text-slate-400">💡</span> Product Insights
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="competitors-section">
+            <span class="text-slate-400">🏁</span> Competitor Insights
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="actions-section">
+            <span class="text-slate-400">⚡</span> Action Center
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="reports-section">
+            <span class="text-slate-400">📈</span> Reports
+          </button>
+          <button type="button" class="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-slate-700 hover:bg-slate-100 transition-soft" data-target="settings-section">
+            <span class="text-slate-400">⚙️</span> Settings
+          </button>
+        </nav>
+      </aside>
+
+      <main class="space-y-6">
+        <!-- dashboard-section is a proper sibling section, same as all other nav sections -->
+        <section id="dashboard-section">
+        <!-- Dashboard Header -->
+        <section class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div class="max-w-2xl">
+              <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Overview</p>
+              <h1 class="mt-3 text-3xl font-semibold text-slate-900">Customer Review Intelligence</h1>
+              <p class="mt-2 text-slate-600">
+                Analyze feedback from all marketplaces to uncover opportunities and improve customer satisfaction.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" class="button-demo rounded-2xl border border-slate-200 bg-white px-5 py-3 text-slate-700 shadow-sm hover:bg-slate-50 transition-soft" data-demo="Export Report clicked">
+                Export Report
+              </button>
+              <button type="button" class="button-demo rounded-2xl bg-slate-900 px-5 py-3 text-white shadow-lg hover:bg-slate-800 transition-soft" data-demo="Connect New Platform clicked">
+                Connect New Platform
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI Cards -->
+        <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div class="rounded-2xl bg-sky-100 p-3 text-sky-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m2 4a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-500">Live</span>
+            </div>
+            <div class="mt-6">
+              <h2 class="text-sm font-medium text-slate-500">Total Reviews</h2>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">12,458</p>
+              <p class="mt-2 text-sm text-emerald-600">+18% from last month</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div class="rounded-2xl bg-amber-100 p-3 text-amber-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.518 4.674a1 1 0 00.95.69h4.911c.969 0 1.371 1.24.588 1.81l-3.974 2.89a1 1 0 00-.364 1.118l1.518 4.674c.3.921-.755 1.688-1.539 1.118l-3.974-2.89a1 1 0 00-1.176 0l-3.974 2.89c-.783.57-1.838-.197-1.539-1.118l1.518-4.674a1 1 0 00-.364-1.118L2.13 9.1c-.783-.57-.38-1.81.588-1.81h4.911a1 1 0 00.95-.69l1.518-4.674z" />
+                </svg>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-500">Rating</span>
+            </div>
+            <div class="mt-6">
+              <h2 class="text-sm font-medium text-slate-500">Average Rating</h2>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">4.2 / 5</p>
+              <p class="mt-2 text-emerald-600">+0.3 improvement</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div class="rounded-2xl bg-rose-100 p-3 text-rose-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M12 19.5a7.5 7.5 0 100-15 7.5 7.5 0 000 15z" />
+                </svg>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-500">Alerts</span>
+            </div>
+            <div class="mt-6">
+              <h2 class="text-sm font-medium text-slate-500">Negative Reviews Requiring Action</h2>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">326</p>
+              <p class="mt-2 text-sky-600">-12% decrease</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div class="rounded-2xl bg-emerald-100 p-3 text-emerald-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                </svg>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-500">Platforms</span>
+            </div>
+            <div class="mt-6">
+              <h2 class="text-sm font-medium text-slate-500">Platforms Connected</h2>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">6</p>
+              <p class="mt-2 text-slate-600">All systems active</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- How ReviewIQ Works workflow section demonstrates product thinking by showing the customer journey and value creation -->
+        <section class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p class="text-sm uppercase tracking-[0.24em] text-slate-500">How ReviewIQ Works</p>
+              <h2 class="mt-3 text-2xl font-semibold text-slate-900">From review capture to action</h2>
+              <p class="mt-2 text-slate-600">A product-centric workflow that connects reviews, AI analysis, insights and operational response.</p>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:w-[60%]">
+              <div class="rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm transition-soft hover:-translate-y-1">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">1</div>
+                <p class="mt-4 font-semibold text-slate-900">Collect Reviews</p>
+                <p class="mt-2 text-sm text-slate-500">Aggregate feedback from all connected platforms in real time.</p>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm transition-soft hover:-translate-y-1">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">2</div>
+                <p class="mt-4 font-semibold text-slate-900">AI Analysis</p>
+                <p class="mt-2 text-sm text-slate-500">Use natural language intelligence to classify sentiment and detect trends.</p>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm transition-soft hover:-translate-y-1">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">3</div>
+                <p class="mt-4 font-semibold text-slate-900">Generate Insights</p>
+                <p class="mt-2 text-sm text-slate-500">Surface prioritized issues and revenue impact for better decision-making.</p>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white/80 p-4 shadow-sm transition-soft hover:-translate-y-1">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">4</div>
+                <p class="mt-4 font-semibold text-slate-900">Take Action</p>
+                <p class="mt-2 text-sm text-slate-500">Align response tasks, product fixes and customer outreach from one place.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Business Impact card highlights measurable outcomes and commercial value for Filesure -->
+        <section class="grid gap-6 lg:grid-cols-3">
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Revenue at Risk</h2>
+                <p class="mt-2 text-sm text-slate-500">Revenue exposure from unresolved negative feedback.</p>
+              </div>
+              <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold uppercase text-rose-700">Urgent</span>
+            </div>
+            <div class="mt-6">
+              <p class="text-3xl font-semibold text-slate-900">$142K</p>
+              <p class="mt-2 text-sm text-slate-600">Potential revenue at risk due to repeat complaints over the last 30 days.</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Rating Improvement Potential</h2>
+                <p class="mt-2 text-sm text-slate-500">Opportunity to improve average rating through targeted actions.</p>
+              </div>
+              <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase text-emerald-700">Opportunity</span>
+            </div>
+            <div class="mt-6">
+              <p class="text-3xl font-semibold text-slate-900">+0.8</p>
+              <p class="mt-2 text-sm text-slate-600">Projected rating lift if top severity issues are resolved this month.</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Support Ticket Reduction</h2>
+                <p class="mt-2 text-sm text-slate-500">Estimated decrease in time spent resolving recurring issues.</p>
+              </div>
+              <span class="rounded-full bg-sky-100 px-3 py-1 text-xs font-semibold uppercase text-sky-700">Efficiency</span>
+            </div>
+            <div class="mt-6">
+              <p class="text-3xl font-semibold text-slate-900">18%</p>
+              <p class="mt-2 text-sm text-slate-600">Expected reduction in support volume from automated review insight routing.</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Critical Alerts section focuses on urgent customer issues requiring immediate action -->
+        <section class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900">Critical Alerts</h2>
+              <p class="mt-2 text-sm text-slate-500">Urgent issues identified by sentiment and escalation risk.</p>
+            </div>
+            <button type="button" class="button-demo rounded-2xl bg-rose-600 px-4 py-2 text-sm text-white shadow-sm hover:bg-rose-700 transition-soft" data-demo="Review critical alerts clicked">Review alerts</button>
+          </div>
+          <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-3xl border border-rose-100 bg-rose-50 p-4">
+              <p class="text-sm font-semibold text-rose-700">Refund pressure</p>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">79</p>
+              <p class="mt-2 text-sm text-slate-600">Orders with refund escalation risk</p>
+            </div>
+            <div class="rounded-3xl border border-amber-100 bg-amber-50 p-4">
+              <p class="text-sm font-semibold text-amber-700">Delivery failures</p>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">54</p>
+              <p class="mt-2 text-sm text-slate-600">High-priority complaints from last 24 hours</p>
+            </div>
+            <div class="rounded-3xl border border-sky-100 bg-sky-50 p-4">
+              <p class="text-sm font-semibold text-sky-700">Product alerts</p>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">21</p>
+              <p class="mt-2 text-sm text-slate-600">Items flagged for quality review</p>
+            </div>
+            <div class="rounded-3xl border border-emerald-100 bg-emerald-50 p-4">
+              <p class="text-sm font-semibold text-emerald-700">Response overdue</p>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">12</p>
+              <p class="mt-2 text-sm text-slate-600">Customer replies pending escalation response</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sentiment Overview + Review Trends -->
+        <section class="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Sentiment Overview</h2>
+                <p class="mt-2 text-sm text-slate-500">Aggregate sentiment distribution across all platforms.</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">Updated 2h ago</span>
+            </div>
+            <div class="mt-8 space-y-6">
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-medium text-slate-700">Positive</span>
+                  <span class="font-semibold text-slate-900">68%</span>
+                </div>
+                <div class="mt-3 h-3 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-3 rounded-full bg-emerald-500" style="width: 68%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-medium text-slate-700">Neutral</span>
+                  <span class="font-semibold text-slate-900">20%</span>
+                </div>
+                <div class="mt-3 h-3 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-3 rounded-full bg-amber-400" style="width: 20%"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between">
+                  <span class="font-medium text-slate-700">Negative</span>
+                  <span class="font-semibold text-slate-900">12%</span>
+                </div>
+                <div class="mt-3 h-3 rounded-full bg-slate-100 overflow-hidden">
+                  <div class="h-3 rounded-full bg-rose-500" style="width: 12%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Review Trends</h2>
+                <p class="mt-2 text-sm text-slate-500">Monthly review volume across key marketplaces.</p>
+              </div>
+              <div class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">6 months</div>
+            </div>
+            <div class="mt-6">
+              <canvas id="trendChart" class="min-h-[240px]"></canvas>
+            </div>
+            <div class="mt-10">
+              <h3 class="text-sm font-semibold text-slate-900">Review Source Distribution</h3>
+              <div class="mt-4 h-[260px] rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+                <canvas id="sourceChart" class="w-full h-full"></canvas>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Top Customer Complaints + AI Insights -->
+        <section class="grid gap-6 xl:grid-cols-[1.3fr_0.7fr]">
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm overflow-x-auto">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Top Customer Complaints</h2>
+                <p class="mt-2 text-sm text-slate-500">Recurring issues prioritized by mentions and severity.</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">Actionable</span>
+            </div>
+            <div class="mt-6">
+              <table class="min-w-full text-left">
+                <thead class="text-slate-500 uppercase text-xs tracking-[0.18em]">
+                  <tr>
+                    <th class="pb-3 pr-6">Issue</th>
+                    <th class="pb-3 pr-6">Mentions</th>
+                    <th class="pb-3">Severity</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 text-slate-700">
+                  <tr class="hover:bg-slate-50 transition-soft">
+                    <td class="py-4 pr-6 font-medium">Late Delivery</td>
+                    <td class="py-4 pr-6">423</td>
+                    <td class="py-4">
+                      <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">High</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-soft">
+                    <td class="py-4 pr-6 font-medium">Packaging Damage</td>
+                    <td class="py-4 pr-6">298</td>
+                    <td class="py-4">
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">Medium</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-soft">
+                    <td class="py-4 pr-6 font-medium">Poor Product Quality</td>
+                    <td class="py-4 pr-6">256</td>
+                    <td class="py-4">
+                      <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">High</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-soft">
+                    <td class="py-4 pr-6 font-medium">Wrong Item Received</td>
+                    <td class="py-4 pr-6">141</td>
+                    <td class="py-4">
+                      <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-700">Medium</span>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-soft">
+                    <td class="py-4 pr-6 font-medium">Difficult Returns</td>
+                    <td class="py-4 pr-6">89</td>
+                    <td class="py-4">
+                      <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">Low</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-lg font-semibold text-slate-900">AI Recommended Actions</h2>
+                  <p class="mt-2 text-sm text-slate-500">Smart suggestions based on review signals.</p>
+                </div>
+                <span class="rounded-full bg-emerald-100 px-3 py-1 text-sm text-emerald-700">Priority</span>
+              </div>
+              <div class="mt-6 space-y-4">
+                <div class="flex gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900">Improve packaging standards for Product Line A.</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7H3v12a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900">Investigate delivery delays affecting southern regions.</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-200 text-slate-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900">Update product descriptions to reduce incorrect expectations.</p>
+                  </div>
+                </div>
+                <div class="flex gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-4">
+                  <div class="flex h-10 w-10 items-center justify-center rounded-2xl bg-rose-100 text-rose-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m2 0a2 2 0 012 2v5a2 2 0 01-2 2H7a2 2 0 01-2-2v-5a2 2 0 012-2m5-7v4" />
+                    </svg>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-900">Prioritize response to 326 unresolved negative reviews.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Platform Breakdown -->
+        <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-500">Amazon</p>
+                <p class="mt-4 text-3xl font-semibold text-slate-900">4,820</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">4.5 ★</span>
+            </div>
+            <div class="mt-6 flex items-center gap-2 text-emerald-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12l5 5L20 7" />
+              </svg>
+              <p class="text-sm">+14% monthly growth</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-500">Flipkart</p>
+                <p class="mt-4 text-3xl font-semibold text-slate-900">1,280</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">4.1 ★</span>
+            </div>
+            <div class="mt-6 flex items-center gap-2 text-emerald-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12l5 5L20 7" />
+              </svg>
+              <p class="text-sm">+9% monthly growth</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-500">Shopify</p>
+                <p class="mt-4 text-3xl font-semibold text-slate-900">930</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">4.3 ★</span>
+            </div>
+            <div class="mt-6 flex items-center gap-2 text-emerald-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12l5 5L20 7" />
+              </svg>
+              <p class="text-sm">+11% monthly growth</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-500">Google Reviews</p>
+                <p class="mt-4 text-3xl font-semibold text-slate-900">1,540</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">4.0 ★</span>
+            </div>
+            <div class="mt-6 flex items-center gap-2 text-rose-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+              <p class="text-sm">-2% trend</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-500">Myntra</p>
+                <p class="mt-4 text-3xl font-semibold text-slate-900">520</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">4.2 ★</span>
+            </div>
+            <div class="mt-6 flex items-center gap-2 text-emerald-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12l5 5L20 7" />
+              </svg>
+              <p class="text-sm">+6% trend</p>
+            </div>
+          </article>
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hover-elevate transition-soft">
+            <div class="flex items-start justify-between">
+              <div>
+                <p class="text-sm font-medium text-slate-500">Instagram</p>
+                <p class="mt-4 text-3xl font-semibold text-slate-900">368</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-600">4.0 ★</span>
+            </div>
+            <div class="mt-6 flex items-center gap-2 text-emerald-600">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12l5 5L20 7" />
+              </svg>
+              <p class="text-sm">+8% trend</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Recent Reviews Feed + Action Center -->
+        <section class="grid gap-6 xl:grid-cols-[1.2fr_0.8fr]">
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Recent Reviews Feed</h2>
+                <p class="mt-2 text-sm text-slate-500">Latest customer sentiment from cross-platform reviews.</p>
+              </div>
+              <button type="button" class="button-demo rounded-2xl bg-slate-900 px-4 py-2 text-sm text-white shadow-sm hover:bg-slate-800 transition-soft" data-demo="View all clicked">View all</button>
+            </div>
+            <div class="mt-6 space-y-4">
+              <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-soft hover:shadow-md">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-800 font-semibold">KL</div>
+                    <div>
+                      <p class="font-semibold text-slate-900">Kiran L.</p>
+                      <p class="text-sm text-slate-500">Amazon · 2m ago</p>
+                    </div>
+                  </div>
+                  <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase text-emerald-700">Positive</span>
+                </div>
+                <div class="mt-4 flex items-center gap-2 text-amber-500">
+                  <span>★★★★☆</span>
+                  <p class="text-sm text-slate-500">"Great product, delivery was fast and packaging secure."</p>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-soft hover:shadow-md">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-800 font-semibold">AR</div>
+                    <div>
+                      <p class="font-semibold text-slate-900">Aarti R.</p>
+                      <p class="text-sm text-slate-500">Flipkart · 30m ago</p>
+                    </div>
+                  </div>
+                  <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-700">Neutral</span>
+                </div>
+                <div class="mt-4 flex items-center gap-2 text-amber-500">
+                  <span>★★★☆☆</span>
+                  <p class="text-sm text-slate-500">"Product is fine, but delivery date changed last minute."</p>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-soft hover:shadow-md">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-800 font-semibold">SD</div>
+                    <div>
+                      <p class="font-semibold text-slate-900">Shiv D.</p>
+                      <p class="text-sm text-slate-500">Google Reviews · 1h ago</p>
+                    </div>
+                  </div>
+                  <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold uppercase text-rose-700">Negative</span>
+                </div>
+                <div class="mt-4 flex items-center gap-2 text-amber-500">
+                  <span>★☆☆☆☆</span>
+                  <p class="text-sm text-slate-500">"Wrong size received and return instructions were confusing."</p>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-soft hover:shadow-md">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-800 font-semibold">NT</div>
+                    <div>
+                      <p class="font-semibold text-slate-900">Nikhil T.</p>
+                      <p class="text-sm text-slate-500">Shopify · 3h ago</p>
+                    </div>
+                  </div>
+                  <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase text-emerald-700">Positive</span>
+                </div>
+                <div class="mt-4 flex items-center gap-2 text-amber-500">
+                  <span>★★★★☆</span>
+                  <p class="text-sm text-slate-500">"Very happy with the product, but packaging can improve."</p>
+                </div>
+              </article>
+              <article class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-soft hover:shadow-md">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-800 font-semibold">PS</div>
+                    <div>
+                      <p class="font-semibold text-slate-900">Pooja S.</p>
+                      <p class="text-sm text-slate-500">Myntra · 6h ago</p>
+                    </div>
+                  </div>
+                  <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-700">Neutral</span>
+                </div>
+                <div class="mt-4 flex items-center gap-2 text-amber-500">
+                  <span>★★★☆☆</span>
+                  <p class="text-sm text-slate-500">"The product arrived okay, but the labels were unclear."</p>
+                </div>
+              </article>
+            </div>
+          </article>
+
+          <article class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-900">Action Center</h2>
+                <p class="mt-2 text-sm text-slate-500">Track tasks tied to review response and product quality.</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">4 tasks</span>
+            </div>
+            <div class="mt-6 space-y-4">
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-slate-900">Respond to negative Amazon reviews</p>
+                    <p class="text-sm text-slate-500">High priority escalation</p>
+                  </div>
+                  <span class="rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold uppercase text-rose-700">Pending</span>
+                </div>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-slate-900">Review packaging complaints</p>
+                    <p class="text-sm text-slate-500">Audit shipping process</p>
+                  </div>
+                  <span class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold uppercase text-amber-700">In Progress</span>
+                </div>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-slate-900">Prepare monthly insights report</p>
+                    <p class="text-sm text-slate-500">Share with leadership</p>
+                  </div>
+                  <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase text-slate-700">Pending</span>
+                </div>
+              </div>
+              <div class="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
+                <div class="flex items-center justify-between gap-3">
+                  <div>
+                    <p class="font-semibold text-slate-900">Update FAQ documentation</p>
+                    <p class="text-sm text-slate-500">Reduce common support requests</p>
+                  </div>
+                  <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold uppercase text-emerald-700">Completed</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Footer -->
+        <footer class="glass-card rounded-3xl border border-slate-200 p-6 text-center text-slate-500 shadow-sm">
+          <p>Prototype created for Filesure Internship Assignment</p>
+          <p class="mt-1">Designed as a Customer Review Intelligence Platform.</p>
+        </footer>
+        </section>
+
+        <!-- ═══════════════════════════════════════════════════════════════════
+             REVIEWS SECTION — searchable, filterable, paginated table
+        ════════════════════════════════════════════════════════════════════════ -->
+        <section id="reviews-section" class="space-y-5 hidden">
+
+          <!-- Header -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Reviews</p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-900">All Customer Reviews</h2>
+                <p class="mt-1 text-slate-500 text-sm">Browse, search and filter every review across all connected platforms.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span id="rv-count-badge" class="rounded-full bg-slate-100 px-4 py-1.5 text-sm font-semibold text-slate-600">100 reviews</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters & Sort bar -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              <!-- Search -->
+              <div class="relative lg:col-span-1">
+                <span class="absolute inset-y-0 left-3 flex items-center text-slate-400 pointer-events-none">
+                  <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 3.5a7.5 7.5 0 0013.15 13.15z"/></svg>
+                </span>
+                <input id="rv-search" type="search" placeholder="Search name or text…"
+                  class="w-full rounded-2xl border border-slate-200 bg-white pl-9 pr-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />
+              </div>
+              <!-- Platform -->
+              <select id="rv-filter-platform"
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                <option value="">All Platforms</option>
+                <option>Amazon</option>
+                <option>Flipkart</option>
+                <option>Shopify</option>
+                <option>Google Reviews</option>
+                <option>Myntra</option>
+                <option>Instagram</option>
+              </select>
+              <!-- Rating -->
+              <select id="rv-filter-rating"
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                <option value="">All Ratings</option>
+                <option value="5">★★★★★ 5 Stars</option>
+                <option value="4">★★★★☆ 4 Stars</option>
+                <option value="3">★★★☆☆ 3 Stars</option>
+                <option value="2">★★☆☆☆ 2 Stars</option>
+                <option value="1">★☆☆☆☆ 1 Star</option>
+              </select>
+              <!-- Sentiment -->
+              <select id="rv-filter-sentiment"
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                <option value="">All Sentiments</option>
+                <option>Positive</option>
+                <option>Neutral</option>
+                <option>Negative</option>
+              </select>
+              <!-- Sort -->
+              <select id="rv-sort"
+                class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table -->
+          <div class="glass-card rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-left text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50">
+                  <tr class="text-xs uppercase tracking-[0.18em] text-slate-500">
+                    <th class="px-5 py-4 font-semibold">#</th>
+                    <th class="px-5 py-4 font-semibold">Customer</th>
+                    <th class="px-5 py-4 font-semibold">Platform</th>
+                    <th class="px-5 py-4 font-semibold">Rating</th>
+                    <th class="px-5 py-4 font-semibold">Sentiment</th>
+                    <th class="px-5 py-4 font-semibold">Review</th>
+                    <th class="px-5 py-4 font-semibold">Date</th>
+                  </tr>
+                </thead>
+                <tbody id="rv-table-body" class="divide-y divide-slate-100 text-slate-700">
+                  <!-- rows injected by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty state -->
+            <div id="rv-empty" class="hidden py-16 text-center">
+              <p class="text-slate-400 text-sm">No reviews match your filters.</p>
+            </div>
+
+            <!-- Pagination bar -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4">
+              <p id="rv-page-info" class="text-sm text-slate-500"></p>
+              <div class="flex items-center gap-2">
+                <button id="rv-prev"
+                  class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-soft">
+                  ← Previous
+                </button>
+                <div id="rv-page-numbers" class="flex items-center gap-1"></div>
+                <button id="rv-next"
+                  class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-soft">
+                  Next →
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SENTIMENT ANALYSIS SECTION -->
+        <section id="sentiment-section" class="space-y-5 hidden">
+
+          <!-- Header + Platform Filter -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Sentiment Analysis</p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-900">Sentiment Insights</h2>
+                <p class="mt-1 text-sm text-slate-500">Sentiment distribution, trends and keyword signals across all platforms.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="text-sm font-medium text-slate-600" for="sa-platform">Filter by platform</label>
+                <select id="sa-platform"
+                  class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                  <option value="all">All Platforms</option>
+                  <option value="Amazon">Amazon</option>
+                  <option value="Flipkart">Flipkart</option>
+                  <option value="Shopify">Shopify</option>
+                  <option value="Google Reviews">Google Reviews</option>
+                  <option value="Myntra">Myntra</option>
+                  <option value="Instagram">Instagram</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI summary row -->
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Positive Sentiment</p>
+              <p id="sa-kpi-pos" class="mt-3 text-3xl font-semibold text-emerald-600">68%</p>
+              <div class="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="sa-bar-pos" class="h-2 rounded-full bg-emerald-500" style="width:68%"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Neutral Sentiment</p>
+              <p id="sa-kpi-neu" class="mt-3 text-3xl font-semibold text-amber-500">20%</p>
+              <div class="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="sa-bar-neu" class="h-2 rounded-full bg-amber-400" style="width:20%"></div>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Negative Sentiment</p>
+              <p id="sa-kpi-neg" class="mt-3 text-3xl font-semibold text-rose-600">12%</p>
+              <div class="mt-3 h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="sa-bar-neg" class="h-2 rounded-full bg-rose-500" style="width:12%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Doughnut + Positive Trend -->
+          <div class="grid gap-5 lg:grid-cols-2">
+            <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="font-semibold text-slate-900">Sentiment Distribution</h3>
+              <p class="mt-1 text-sm text-slate-500">Overall breakdown across selected platform.</p>
+              <div class="mt-6 h-[280px]">
+                <canvas id="sa-donut"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="font-semibold text-slate-900">Positive Sentiment Trend</h3>
+              <p class="mt-1 text-sm text-slate-500">Monthly positive sentiment percentage over 6 months.</p>
+              <div class="mt-6 h-[280px]">
+                <canvas id="sa-pos-trend"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Negative Trend + Comparison Bar -->
+          <div class="grid gap-5 lg:grid-cols-2">
+            <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="font-semibold text-slate-900">Negative Sentiment Trend</h3>
+              <p class="mt-1 text-sm text-slate-500">Monthly negative sentiment percentage over 6 months.</p>
+              <div class="mt-6 h-[280px]">
+                <canvas id="sa-neg-trend"></canvas>
+              </div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="font-semibold text-slate-900">Monthly Sentiment Comparison</h3>
+              <p class="mt-1 text-sm text-slate-500">Positive vs Neutral vs Negative per month.</p>
+              <div class="mt-6 h-[280px]">
+                <canvas id="sa-comparison"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top Keywords -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-semibold text-slate-900">Top 10 Sentiment Keywords</h3>
+                <p class="mt-1 text-sm text-slate-500">Most frequently occurring words in customer reviews, coloured by sentiment.</p>
+              </div>
+              <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">NLP Signals</span>
+            </div>
+            <div id="sa-keywords" class="mt-6 flex flex-wrap gap-3"></div>
+          </div>
+
+        </section>
+
+        <!-- PRODUCT INSIGHTS SECTION -->
+        <section id="products-section" class="space-y-5 hidden">
+
+          <!-- Header + Sort -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Product Insights</p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-900">Product Performance</h2>
+                <p class="mt-1 text-sm text-slate-500">Track ratings, review volume and complaint trends across all products.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="text-sm font-medium text-slate-600" for="pi-sort">Sort by</label>
+                <select id="pi-sort"
+                  class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                  <option value="rating-desc">Highest Rating</option>
+                  <option value="rating-asc">Lowest Rating</option>
+                  <option value="complaints-desc">Most Complaints</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI row -->
+          <div class="grid gap-4 sm:grid-cols-3">
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Total Products</p>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">20</p>
+              <p class="mt-1 text-xs text-slate-400">Across all categories</p>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Avg. Rating</p>
+              <p id="pi-avg-rating" class="mt-3 text-3xl font-semibold text-amber-500">4.2</p>
+              <p class="mt-1 text-xs text-slate-400">Across all products</p>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Total Complaints</p>
+              <p id="pi-total-complaints" class="mt-3 text-3xl font-semibold text-rose-600">0</p>
+              <p class="mt-1 text-xs text-slate-400">Requiring review action</p>
+            </div>
+          </div>
+
+          <!-- Performance chart -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <h3 class="font-semibold text-slate-900">Product Performance Overview</h3>
+            <p class="mt-1 text-sm text-slate-500">Average rating vs complaint count — top 10 products by review volume.</p>
+            <div class="mt-6 h-[320px]">
+              <canvas id="pi-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Product cards grid -->
+          <div id="pi-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+
+        </section>
+
+        <!-- COMPETITOR INSIGHTS SECTION -->
+        <section id="competitors-section" class="space-y-5 hidden">
+
+          <!-- Header + Sort -->
+          <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              <div>
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Competitor Insights</p>
+                <h2 class="mt-2 text-2xl font-semibold text-slate-900">Competitive Benchmarking</h2>
+                <p class="mt-1 text-sm text-slate-500">Compare ratings, review volume, sentiment and market position against competitors.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="text-sm font-medium text-slate-600" for="ci-sort">Sort by</label>
+                <select id="ci-sort"
+                  class="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-slate-400 focus:outline-none">
+                  <option value="rating-desc">Highest Rating</option>
+                  <option value="rating-asc">Lowest Rating</option>
+                  <option value="volume-desc">Most Reviews</option>
+                  <option value="sentiment-desc">Best Sentiment</option>
+                  <option value="position-asc">Market Position</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI row -->
+          <div class="grid gap-4 sm:grid-cols-4">
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Competitors Tracked</p>
+              <p class="mt-3 text-3xl font-semibold text-slate-900">10</p>
+              <p class="mt-1 text-xs text-slate-400">Active in your market</p>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">ReviewIQ Avg Rating</p>
+              <p class="mt-3 text-3xl font-semibold text-sky-600">4.2 ★</p>
+              <p class="mt-1 text-xs text-slate-400">Your benchmark</p>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Top Competitor Rating</p>
+              <p id="ci-top-rating" class="mt-3 text-3xl font-semibold text-amber-500">—</p>
+              <p id="ci-top-name" class="mt-1 text-xs text-slate-400">—</p>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-5 shadow-sm">
+              <p class="text-sm font-medium text-slate-500">Avg Competitor Sentiment</p>
+              <p id="ci-avg-sentiment" class="mt-3 text-3xl font-semibold text-emerald-600">—%</p>
+              <p class="mt-1 text-xs text-slate-400">Positive sentiment score</p>
+            </div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="grid gap-5 lg:grid-cols-2">
+            <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="font-semibold text-slate-900">Rating Comparison</h3>
+              <p class="mt-1 text-sm text-slate-500">Average rating for each competitor vs ReviewIQ.</p>
+              <div class="mt-6 h-[300px]"><canvas id="ci-rating-chart"></canvas></div>
+            </div>
+            <div class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm">
+              <h3 class="font-semibold text-slate-900">Sentiment Score Comparison</h3>
+              <p class="mt-1 text-sm text-slate-500">Positive sentiment % for each competitor vs ReviewIQ.</p>
+              <div class="mt-6 h-[300px]"><canvas id="ci-sentiment-chart"></canvas></div>
+            </div>
+          </div>
+
+          <!-- Comparison table -->
+          <div class="glass-card rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-left text-sm">
+                <thead class="border-b border-slate-200 bg-slate-50">
+                  <tr class="text-xs uppercase tracking-[0.18em] text-slate-500">
+                    <th class="px-5 py-4 font-semibold">Pos</th>
+                    <th class="px-5 py-4 font-semibold">Competitor</th>
+                    <th class="px-5 py-4 font-semibold">Avg Rating</th>
+                    <th class="px-5 py-4 font-semibold">Review Volume</th>
+                    <th class="px-5 py-4 font-semibold">Sentiment Score</th>
+                    <th class="px-5 py-4 font-semibold">Market Position</th>
+                    <th class="px-5 py-4 font-semibold">vs ReviewIQ</th>
+                  </tr>
+                </thead>
+                <tbody id="ci-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </section>
+
+        <section id="actions-section" class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hidden">
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
+            <div>
+              <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Action Center</p>
+              <h2 class="mt-3 text-2xl font-semibold text-slate-900">Manage review response tasks</h2>
+              <p class="mt-2 text-slate-600">Add, edit, delete, and complete tasks in your local browser session.</p>
+            </div>
+            <div class="rounded-3xl border border-slate-200 bg-slate-50 p-4 shadow-sm">
+              <p class="text-sm font-semibold text-slate-900">Task summary</p>
+              <div class="mt-4 grid gap-2 sm:grid-cols-3">
+                <div class="rounded-3xl bg-white p-3 text-center">
+                  <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Total</p>
+                  <p id="task-count-total" class="mt-2 text-xl font-semibold text-slate-900">0</p>
+                </div>
+                <div class="rounded-3xl bg-white p-3 text-center">
+                  <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Open</p>
+                  <p id="task-count-open" class="mt-2 text-xl font-semibold text-slate-900">0</p>
+                </div>
+                <div class="rounded-3xl bg-white p-3 text-center">
+                  <p class="text-xs uppercase tracking-[0.24em] text-slate-400">Completed</p>
+                  <p id="task-count-completed" class="mt-2 text-xl font-semibold text-slate-900">0</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+            <div class="space-y-4">
+              <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
+                <form id="task-form" class="grid gap-4">
+                  <div class="grid gap-3 sm:grid-cols-[1.5fr_auto]">
+                    <label class="sr-only" for="task-title">Task title</label>
+                    <input id="task-title" type="text" placeholder="Add a new task" class="w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />
+                    <button type="submit" class="rounded-3xl bg-slate-900 px-5 py-3 text-white shadow-sm hover:bg-slate-800 transition">Add Task</button>
+                  </div>
+                  <div class="grid gap-3 sm:grid-cols-[1fr_auto]">
+                    <label class="sr-only" for="task-priority">Priority</label>
+                    <select id="task-priority" class="w-full rounded-3xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100">
+                      <option value="High">High Priority</option>
+                      <option value="Medium" selected>Medium Priority</option>
+                      <option value="Low">Low Priority</option>
+                    </select>
+                    <button id="clear-completed" type="button" class="rounded-3xl border border-slate-200 bg-white px-5 py-3 text-slate-700 shadow-sm hover:bg-slate-100 transition">
+                      Clear Completed
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div id="task-list" class="space-y-4"></div>
+            </div>
+
+            <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="mb-4">
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Priority legend</p>
+              </div>
+              <div class="space-y-3">
+                <div class="flex items-center gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-3">
+                  <span class="inline-flex h-3 w-3 rounded-full bg-rose-500"></span>
+                  <div>
+                    <p class="font-semibold text-slate-900">High</p>
+                    <p class="text-sm text-slate-500">Urgent review tasks</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-3">
+                  <span class="inline-flex h-3 w-3 rounded-full bg-amber-400"></span>
+                  <div>
+                    <p class="font-semibold text-slate-900">Medium</p>
+                    <p class="text-sm text-slate-500">Important but not urgent</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-3 rounded-3xl border border-slate-200 bg-slate-50 p-3">
+                  <span class="inline-flex h-3 w-3 rounded-full bg-emerald-500"></span>
+                  <div>
+                    <p class="font-semibold text-slate-900">Low</p>
+                    <p class="text-sm text-slate-500">Routine or follow-up items</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="reports-section" class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hidden">
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
+            <div>
+              <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Reports</p>
+              <h2 class="mt-3 text-2xl font-semibold text-slate-900">ReviewIQ Reporting Center</h2>
+              <p class="mt-2 text-slate-600">Choose a report type to preview review performance and export the results as CSV.</p>
+            </div>
+            <div class="flex flex-wrap gap-2" id="report-tabs">
+              <button type="button" data-report="weekly" class="report-tab rounded-3xl border border-slate-200 bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-soft">Weekly</button>
+              <button type="button" data-report="monthly" class="report-tab rounded-3xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-soft">Monthly</button>
+              <button type="button" data-report="platform" class="report-tab rounded-3xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-soft">Platform</button>
+              <button type="button" data-report="sentiment" class="report-tab rounded-3xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition-soft">Sentiment</button>
+            </div>
+          </div>
+
+          <div id="report-summary" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 mb-6"></div>
+
+          <div class="rounded-3xl border border-slate-200 bg-slate-50 p-5 shadow-sm">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div>
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Preview</p>
+                <h3 id="report-title" class="mt-2 text-xl font-semibold text-slate-900">Weekly review performance</h3>
+              </div>
+              <button id="export-report-csv" type="button" class="rounded-3xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-soft">Export CSV</button>
+            </div>
+
+            <div class="mt-6 overflow-x-auto">
+              <table class="min-w-full text-left">
+                <thead class="text-slate-500 uppercase text-xs tracking-[0.18em]">
+                  <tr id="report-table-head"></tr>
+                </thead>
+                <tbody id="report-table" class="divide-y divide-slate-200 text-slate-700"></tbody>
+              </table>
+            </div>
+
+            <div id="report-note" class="mt-4 rounded-3xl border border-slate-200 bg-white p-4 text-sm text-slate-600 shadow-sm"></div>
+          </div>
+        </section>
+
+        <section id="settings-section" class="glass-card rounded-3xl border border-slate-200 p-6 shadow-sm hidden">
+          <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-8">
+            <div>
+              <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Settings</p>
+              <h2 class="mt-3 text-2xl font-semibold text-slate-900">Account & preferences</h2>
+              <p class="mt-2 text-slate-600">Manage connected platforms, notification preferences, profile settings, and display mode.</p>
+            </div>
+            <button id="save-settings" type="button" class="rounded-3xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-soft">Save Changes</button>
+          </div>
+
+          <div class="grid gap-6 xl:grid-cols-[1.25fr_0.75fr]">
+            <div class="space-y-6">
+              <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between gap-4">
+                  <div>
+                    <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Connected platforms</p>
+                    <p class="mt-2 text-slate-600">Enable or remove channels currently synced to ReviewIQ.</p>
+                  </div>
+                </div>
+                <form id="add-platform-form" class="mt-5 flex flex-col gap-3 sm:flex-row">
+                  <label class="sr-only" for="platform-name">Platform name</label>
+                  <input id="platform-name" type="text" placeholder="Add platform" class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />
+                  <button type="submit" class="rounded-3xl bg-slate-900 px-5 py-3 text-white shadow-sm hover:bg-slate-800 transition-soft">Add Platform</button>
+                </form>
+                <div id="platform-list" class="mt-6 space-y-3"></div>
+              </section>
+
+              <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Notification preferences</p>
+                <div class="mt-5 space-y-4">
+                  <label class="flex items-center justify-between rounded-3xl border border-slate-200 bg-slate-50 px-4 py-4">
+                    <span class="text-slate-900">Email alerts</span>
+                    <input id="notification-email" type="checkbox" class="h-5 w-5 rounded border-slate-300 text-slate-900" />
+                  </label>
+                  <label class="flex items-center justify-between rounded-3xl border border-slate-200 bg-slate-50 px-4 py-4">
+                    <span class="text-slate-900">Push notifications</span>
+                    <input id="notification-push" type="checkbox" class="h-5 w-5 rounded border-slate-300 text-slate-900" />
+                  </label>
+                  <label class="flex items-center justify-between rounded-3xl border border-slate-200 bg-slate-50 px-4 py-4">
+                    <span class="text-slate-900">Weekly summary</span>
+                    <input id="notification-summary" type="checkbox" class="h-5 w-5 rounded border-slate-300 text-slate-900" />
+                  </label>
+                </div>
+              </section>
+
+              <section class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">User profile</p>
+                <div class="mt-5 space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700" for="profile-name">Full name</label>
+                    <input id="profile-name" type="text" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium text-slate-700" for="profile-email">Email address</label>
+                    <input id="profile-email" type="email" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />
+                  </div>
+                  <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700" for="profile-role">Role</label>
+                      <select id="profile-role" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100">
+                        <option>Product Manager</option>
+                        <option>Customer Success</option>
+                        <option>Operations</option>
+                        <option>QA Lead</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-slate-700" for="profile-timezone">Timezone</label>
+                      <select id="profile-timezone" class="mt-2 w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100">
+                        <option>GMT+05:30</option>
+                        <option>GMT+00:00</option>
+                        <option>GMT-05:00</option>
+                        <option>GMT+01:00</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside class="rounded-3xl border border-slate-200 bg-slate-50 p-6 shadow-sm">
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Display mode</p>
+                  <p class="mt-2 text-slate-600">Toggle dark mode across the dashboard.</p>
+                </div>
+                <label class="inline-flex items-center gap-3 rounded-full border border-slate-200 bg-white px-4 py-3 shadow-sm">
+                  <span class="text-sm font-medium text-slate-900">Dark mode</span>
+                  <input id="dark-mode-toggle" type="checkbox" class="h-5 w-5 rounded border-slate-300 text-slate-900" />
+                </label>
+              </div>
+              <div class="mt-6 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+                <p class="text-sm uppercase tracking-[0.24em] text-slate-500">Status</p>
+                <p id="settings-status" class="mt-3 text-sm text-slate-600">Your preferences are loaded automatically.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      // ── Toast System ─────────────────────────────────────────────────────────
+      // Only called by action buttons (Export Report, Connect New Platform, etc.)
+      // NEVER called by sidebar navigation buttons
+      const toastContainer = document.createElement('div');
+      toastContainer.className = 'fixed bottom-6 right-6 z-50 flex flex-col gap-3';
+      document.body.appendChild(toastContainer);
+
+      function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'rounded-3xl border border-slate-200 bg-slate-900/95 px-4 py-3 shadow-xl text-slate-100 backdrop-blur-md opacity-0 transition duration-300 ease-out';
+        toast.innerHTML = '<p class="font-semibold">' + message + '</p>';
+        toastContainer.appendChild(toast);
+        requestAnimationFrame(function () {
+          toast.classList.replace('opacity-0', 'opacity-100');
+        });
+        setTimeout(function () { toast.classList.replace('opacity-100', 'opacity-0'); }, 2800);
+        setTimeout(function () { toast.remove(); }, 3200);
+      }
+
+      // ── Section Registry ─────────────────────────────────────────────────────
+      // All navigable section IDs — must exactly match id attributes in HTML
+      var SECTION_IDS = [
+        'dashboard-section',
+        'reviews-section',
+        'sentiment-section',
+        'products-section',
+        'competitors-section',
+        'actions-section',
+        'reports-section',
+        'settings-section'
+      ];
+
+      // Build id → DOM element map; skip any id that doesn't exist in the DOM
+      var sectionMap = {};
+      SECTION_IDS.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) sectionMap[id] = el;
+      });
+
+      // ── Sidebar Navigation ───────────────────────────────────────────────────
+      // Scoped strictly to buttons inside <nav> that carry data-target
+      // These buttons NEVER fire toasts — only section switching
+      var navButtons = Array.from(document.querySelectorAll('nav button[data-target]'));
+
+      function activateNav(activeBtn) {
+        navButtons.forEach(function (btn) {
+          var isActive = btn === activeBtn;
+          // Active state: dark background + white text
+          btn.classList.toggle('bg-slate-900', isActive);
+          btn.classList.toggle('text-white',   isActive);
+          btn.classList.toggle('font-medium',  isActive);
+          // Inactive state: normal text + hover highlight
+          btn.classList.toggle('text-slate-700',    !isActive);
+          btn.classList.toggle('hover:bg-slate-100', !isActive);
+          // Remove leftover active shadow from previously active button
+          btn.classList.toggle('shadow-sm', isActive);
+        });
+      }
+
+      function showSection(targetId) {
+        // Hide every registered section, show only the target
+        Object.keys(sectionMap).forEach(function (id) {
+          sectionMap[id].classList.toggle('hidden', id !== targetId);
+        });
+      }
+
+      // Attach exactly ONE click listener per nav button — no duplicates
+      navButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('data-target');
+          // Guard: do nothing if section doesn't exist in DOM
+          if (!targetId || !sectionMap[targetId]) return;
+          activateNav(btn);
+          showSection(targetId);
+        });
+      });
+
+      // Set Dashboard as the default active view on page load
+      var defaultBtn = navButtons.find(function (btn) {
+        return btn.getAttribute('data-target') === 'dashboard-section';
+      });
+      if (defaultBtn) {
+        activateNav(defaultBtn);
+        showSection('dashboard-section');
+      }
+
+      // ── Action Button Toasts ─────────────────────────────────────────────────
+      // Only buttons with data-demo that are NOT inside <nav> trigger toasts
+      // This is the strict guard that prevents nav buttons from ever showing toasts
+      document.querySelectorAll('button[data-demo]').forEach(function (btn) {
+        if (btn.closest('nav')) return; // hard exclude all sidebar nav buttons
+        btn.addEventListener('click', function () {
+          showToast(btn.getAttribute('data-demo') || 'Action completed');
+        });
+      });
+
+      // ── Action Center Task Manager ─────────────────────────────────────────
+      var TASK_STORAGE_KEY = 'reviewiq-action-tasks';
+      var taskForm = document.getElementById('task-form');
+      var taskTitleInput = document.getElementById('task-title');
+      var taskPriorityInput = document.getElementById('task-priority');
+      var taskList = document.getElementById('task-list');
+      var clearCompletedButton = document.getElementById('clear-completed');
+      var totalCountEl = document.getElementById('task-count-total');
+      var openCountEl = document.getElementById('task-count-open');
+      var completedCountEl = document.getElementById('task-count-completed');
+      var tasks = [];
+      var editingTaskId = null;
+
+      function loadTasks() {
+        try {
+          var saved = localStorage.getItem(TASK_STORAGE_KEY);
+          return saved ? JSON.parse(saved) : [];
+        } catch (err) {
+          console.warn('Unable to load tasks from localStorage', err);
+          return [];
+        }
+      }
+
+      function saveTasks() {
+        localStorage.setItem(TASK_STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function getPriorityClasses(priority) {
+        if (priority === 'High') return 'bg-rose-100 text-rose-700';
+        if (priority === 'Medium') return 'bg-amber-100 text-amber-700';
+        return 'bg-emerald-100 text-emerald-700';
+      }
+
+      function escapeHtml(value) {
+        return String(value)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function updateSummary() {
+        var total = tasks.length;
+        var completed = tasks.filter(function (task) { return task.completed; }).length;
+        totalCountEl.textContent = total;
+        openCountEl.textContent = total - completed;
+        completedCountEl.textContent = completed;
+      }
+
+      function renderTasks() {
+        taskList.innerHTML = '';
+        if (!tasks.length) {
+          var emptyCard = document.createElement('div');
+          emptyCard.className = 'rounded-3xl border border-slate-200 bg-slate-50 p-6 text-center text-slate-500 shadow-sm';
+          emptyCard.textContent = 'No tasks yet. Add your first review action using the form above.';
+          taskList.appendChild(emptyCard);
+          updateSummary();
+          return;
+        }
+
+        tasks.slice().reverse().forEach(function (task) {
+          var card = document.createElement('article');
+          card.className = 'rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md';
+
+          if (editingTaskId === task.id) {
+            var editForm = document.createElement('form');
+            editForm.className = 'grid gap-4';
+            editForm.innerHTML = '' +
+              '<div class="grid gap-3 sm:grid-cols-[1.5fr_0.9fr]">' +
+                '<label class="sr-only" for="edit-title-' + task.id + '">Edit task title</label>' +
+                '<input id="edit-title-' + task.id + '" type="text" value="' + escapeHtml(task.title) + '" class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100" />' +
+                '<select id="edit-priority-' + task.id + '" class="w-full rounded-3xl border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900 shadow-sm focus:border-slate-400 focus:outline-none focus:ring-2 focus:ring-slate-100">' +
+                  '<option value="High"' + (task.priority === 'High' ? ' selected' : '') + '>High</option>' +
+                  '<option value="Medium"' + (task.priority === 'Medium' ? ' selected' : '') + '>Medium</option>' +
+                  '<option value="Low"' + (task.priority === 'Low' ? ' selected' : '') + '>Low</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-3">' +
+                '<button type="submit" class="rounded-3xl bg-slate-900 px-5 py-3 text-white shadow-sm hover:bg-slate-800 transition">Save</button>' +
+                '<button type="button" class="rounded-3xl border border-slate-200 bg-white px-5 py-3 text-slate-700 shadow-sm hover:bg-slate-50 transition" data-action="cancel-edit" data-id="' + task.id + '">Cancel</button>' +
+              '</div>';
+            editForm.addEventListener('submit', function (event) {
+              event.preventDefault();
+              var title = editForm.querySelector('input[type="text"]').value.trim();
+              var priority = editForm.querySelector('select').value;
+              if (!title) return;
+              task.title = title;
+              task.priority = priority;
+              editingTaskId = null;
+              saveTasks();
+              renderTasks();
+            });
+            card.appendChild(editForm);
+          } else {
+            card.innerHTML = '' +
+              '<div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">' +
+                '<div class="flex items-start gap-4">' +
+                  '<label class="flex items-center gap-3">' +
+                    '<input type="checkbox" ' + (task.completed ? 'checked' : '') + ' class="h-5 w-5 rounded border-slate-300 text-slate-900 focus:ring-slate-900" data-action="toggle" data-id="' + task.id + '">' +
+                    '<div>' +
+                      '<p class="font-semibold ' + (task.completed ? 'text-slate-400 line-through' : 'text-slate-900') + '">' + escapeHtml(task.title) + '</p>' +
+                      '<p class="text-sm text-slate-500">' + task.createdAt + '</p>' +
+                    '</div>' +
+                  '</label>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-2 sm:gap-3">' +
+                  '<span class="rounded-full px-3 py-1 text-xs font-semibold ' + getPriorityClasses(task.priority) + '">' + task.priority + '</span>' +
+                  '<button type="button" class="rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-100 transition" data-action="edit" data-id="' + task.id + '">Edit</button>' +
+                  '<button type="button" class="rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-50 transition" data-action="delete" data-id="' + task.id + '">Delete</button>' +
+                '</div>' +
+              '</div>';
+          }
+
+          taskList.appendChild(card);
+        });
+
+        updateSummary();
+      }
+
+      function addTask(event) {
+        event.preventDefault();
+        var title = taskTitleInput.value.trim();
+        var priority = taskPriorityInput.value;
+        if (!title) return;
+        tasks.push({
+          id: Date.now().toString(),
+          title: title,
+          priority: priority,
+          completed: false,
+          createdAt: new Date().toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+        });
+        taskTitleInput.value = '';
+        taskPriorityInput.value = 'Medium';
+        editingTaskId = null;
+        saveTasks();
+        renderTasks();
+      }
+
+      function findTaskIndex(taskId) {
+        return tasks.findIndex(function (task) { return task.id === taskId; });
+      }
+
+      function toggleComplete(taskId) {
+        var index = findTaskIndex(taskId);
+        if (index === -1) return;
+        tasks[index].completed = !tasks[index].completed;
+        saveTasks();
+        renderTasks();
+      }
+
+      function deleteTask(taskId) {
+        tasks = tasks.filter(function (task) { return task.id !== taskId; });
+        if (editingTaskId === taskId) editingTaskId = null;
+        saveTasks();
+        renderTasks();
+      }
+
+      function handleTaskButton(event) {
+        var button = event.target.closest('button');
+        if (!button) return;
+        var action = button.getAttribute('data-action');
+        var taskId = button.getAttribute('data-id');
+        if (!action || !taskId) return;
+        if (action === 'toggle') toggleComplete(taskId);
+        else if (action === 'edit') {
+          editingTaskId = taskId;
+          renderTasks();
+        } else if (action === 'delete') deleteTask(taskId);
+        else if (action === 'cancel-edit') {
+          editingTaskId = null;
+          renderTasks();
+        }
+      }
+
+      taskForm.addEventListener('submit', addTask);
+      taskList.addEventListener('click', handleTaskButton);
+      clearCompletedButton.addEventListener('click', function () {
+        tasks = tasks.filter(function (task) { return !task.completed; });
+        if (editingTaskId && !tasks.some(function (task) { return task.id === editingTaskId; })) {
+          editingTaskId = null;
+        }
+        saveTasks();
+        renderTasks();
+      });
+
+      tasks = loadTasks();
+      renderTasks();
+
+      // ── Chart Initialization (null-safe) ─────────────────────────────────────
+      // Wrapped in a helper so missing canvas elements never throw errors
+      function initChart(canvasId, config) {
+        var canvas = document.getElementById(canvasId);
+        if (!canvas) return; // canvas missing — skip silently
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;    // context unavailable — skip silently
+        new Chart(ctx, config);
+      }
+
+      initChart('trendChart', {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          datasets: [{
+            label: 'Review volume',
+            data: [1200, 1600, 1900, 1800, 2400, 2800],
+            fill: true,
+            backgroundColor: 'rgba(14, 165, 233, 0.16)',
+            borderColor: '#0ea5e9',
+            tension: 0.4,
+            pointBackgroundColor: '#0284c7',
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#fff' }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#64748b' } },
+            y: { grid: { color: 'rgba(148,163,184,0.2)' }, ticks: { color: '#64748b' } }
+          }
+        }
+      });
+
+      initChart('sourceChart', {
+        type: 'doughnut',
+        data: {
+          labels: ['Amazon', 'Flipkart', 'Shopify', 'Google Reviews'],
+          datasets: [{
+            data: [45, 16, 11, 13],
+            backgroundColor: ['#0ea5e9', '#22c55e', '#f59e0b', '#ef4444'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '60%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: '#475569', boxWidth: 12, boxHeight: 12 } },
+            tooltip: { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#fff' }
+          }
+        }
+      });
+
+      // ── Reports Section ─────────────────────────────────────────────────────────────
+      var reportsData = {
+        weekly: {
+          title: 'Weekly review performance',
+          note: 'Preview review volume, sentiment distribution, and average rating for the last seven days.',
+          summary: [
+            { label: 'Total reviews', value: '1,842' },
+            { label: 'Positive sentiment', value: '72.3%' },
+            { label: 'Avg rating', value: '4.12 / 5' },
+            { label: 'Response rate', value: '88%' }
+          ],
+          columns: ['Day', 'Reviews', 'Positive', 'Negative', 'Avg rating'],
+          rows: [
+            ['Mon', '244', '73%', '9%', '4.1'],
+            ['Tue', '267', '71%', '10%', '4.0'],
+            ['Wed', '293', '75%', '8%', '4.2'],
+            ['Thu', '281', '74%', '9%', '4.2'],
+            ['Fri', '298', '72%', '10%', '4.1'],
+            ['Sat', '219', '70%', '11%', '4.0'],
+            ['Sun', '240', '76%', '7%', '4.3']
+          ]
+        },
+        monthly: {
+          title: 'Monthly review trends',
+          note: 'Compare the last four months of review growth, sentiment shift, and average rating trends.',
+          summary: [
+            { label: 'Total reviews', value: '7,213' },
+            { label: 'Positive sentiment', value: '70.9%' },
+            { label: 'Avg rating', value: '4.18 / 5' },
+            { label: 'Improvement', value: '+1.4%' }
+          ],
+          columns: ['Month', 'Reviews', 'Positive', 'Negative', 'Avg rating'],
+          rows: [
+            ['Mar', '1,684', '71%', '9%', '4.15'],
+            ['Apr', '1,732', '70%', '10%', '4.12'],
+            ['May', '1,824', '72%', '9%', '4.19'],
+            ['Jun', '1,973', '71%', '8%', '4.26']
+          ]
+        },
+        platform: {
+          title: 'Platform review breakdown',
+          note: 'Review volume and sentiment by channel to identify which platforms are driving customer voice.',
+          summary: [
+            { label: 'Total platforms', value: '5' },
+            { label: 'Total reviews', value: '12,458' },
+            { label: 'Best sentiment', value: 'App Store' },
+            { label: 'Highest volume', value: 'Amazon' }
+          ],
+          columns: ['Platform', 'Reviews', 'Positive', 'Neutral', 'Negative'],
+          rows: [
+            ['Amazon', '3,120', '74%', '16%', '10%'],
+            ['Shopify', '2,045', '70%', '18%', '12%'],
+            ['Google', '1,830', '68%', '20%', '12%'],
+            ['App Store', '1,062', '77%', '15%', '8%'],
+            ['Trustpilot', '1,401', '69%', '19%', '12%']
+          ]
+        },
+        sentiment: {
+          title: 'Sentiment analysis report',
+          note: 'Review sentiment classification with top themes to help prioritize response and product actions.',
+          summary: [
+            { label: 'Positive reviews', value: '68%' },
+            { label: 'Neutral reviews', value: '21%' },
+            { label: 'Negative reviews', value: '11%' },
+            { label: 'Top theme', value: 'Shipping delay' }
+          ],
+          columns: ['Sentiment', 'Share', 'Count', 'Top phrase'],
+          rows: [
+            ['Positive', '68%', '8,472', '“fast delivery”'],
+            ['Neutral', '21%', '2,616', '“average quality”'],
+            ['Negative', '11%', '1,370', '“late arrival”']
+          ]
+        }
+      };
+
+      var currentReportType = 'weekly';
+      var reportTabs = Array.from(document.querySelectorAll('#reports-section [data-report]'));
+      var reportSummary = document.getElementById('report-summary');
+      var reportTitle = document.getElementById('report-title');
+      var reportNote = document.getElementById('report-note');
+      var reportTableHead = document.getElementById('report-table-head');
+      var reportTable = document.getElementById('report-table');
+      var exportButton = document.getElementById('export-report-csv');
+
+      function setActiveTab(tabType) {
+        reportTabs.forEach(function (button) {
+          var isActive = button.getAttribute('data-report') === tabType;
+          button.classList.toggle('bg-slate-900', isActive);
+          button.classList.toggle('text-white', isActive);
+          button.classList.toggle('bg-white', !isActive);
+          button.classList.toggle('text-slate-700', !isActive);
+        });
+      }
+
+      function buildSummaryCards(summary) {
+        reportSummary.innerHTML = summary.map(function (item) {
+          return '<div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">' +
+            '<p class="text-sm uppercase tracking-[0.24em] text-slate-400">' + item.label + '</p>' +
+            '<p class="mt-3 text-2xl font-semibold text-slate-900">' + item.value + '</p>' +
+          '</div>';
+        }).join('');
+      }
+
+      function buildTable(columns, rows) {
+        reportTableHead.innerHTML = columns.map(function (column) {
+          return '<th class="pb-3 pr-6">' + column + '</th>';
+        }).join('');
+        reportTable.innerHTML = rows.map(function (row) {
+          return '<tr class="hover:bg-slate-50 transition-soft">' +
+            row.map(function (cell) {
+              return '<td class="py-4 pr-6">' + cell + '</td>';
+            }).join('') +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderReport(type) {
+        var report = reportsData[type];
+        if (!report) return;
+        currentReportType = type;
+        setActiveTab(type);
+        reportTitle.textContent = report.title;
+        reportNote.textContent = report.note;
+        buildSummaryCards(report.summary);
+        buildTable(report.columns, report.rows);
+      }
+
+      function arrayToCsv(rows) {
+        return rows.map(function (row) {
+          return row.map(function (value) {
+            return '"' + String(value).replace(/"/g, '""') + '"';
+          }).join(',');
+        }).join('\r\n');
+      }
+
+      function exportReportCsv() {
+        var report = reportsData[currentReportType];
+        if (!report) return;
+        var filename = currentReportType + '-reviewiq-report.csv';
+        var headers = report.columns;
+        var csvRows = [headers].concat(report.rows);
+        var csvContent = arrayToCsv(csvRows);
+        var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      reportTabs.forEach(function (button) {
+        button.addEventListener('click', function () {
+          renderReport(button.getAttribute('data-report'));
+        });
+      });
+
+      if (exportButton) {
+        exportButton.addEventListener('click', exportReportCsv);
+      }
+
+      renderReport(currentReportType);
+
+      // ── Settings Section ─────────────────────────────────────────────────────────
+      var SETTINGS_STORAGE_KEY = 'reviewiq-settings';
+      var platformList = document.getElementById('platform-list');
+      var addPlatformForm = document.getElementById('add-platform-form');
+      var platformNameInput = document.getElementById('platform-name');
+      var notificationEmail = document.getElementById('notification-email');
+      var notificationPush = document.getElementById('notification-push');
+      var notificationSummary = document.getElementById('notification-summary');
+      var darkModeToggle = document.getElementById('dark-mode-toggle');
+      var profileName = document.getElementById('profile-name');
+      var profileEmail = document.getElementById('profile-email');
+      var profileRole = document.getElementById('profile-role');
+      var profileTimezone = document.getElementById('profile-timezone');
+      var saveSettingsButton = document.getElementById('save-settings');
+      var settingsStatus = document.getElementById('settings-status');
+      var settings = null;
+      var defaultSettings = {
+        darkMode: false,
+        notifications: {
+          email: true,
+          push: true,
+          weeklySummary: false
+        },
+        profile: {
+          name: 'Sofia Patel',
+          email: 'sofia.patel@reviewiq.com',
+          role: 'Customer Success',
+          timezone: 'GMT+05:30'
+        },
+        platforms: [
+          { id: 'amazon', name: 'Amazon', connected: true },
+          { id: 'shopify', name: 'Shopify', connected: true },
+          { id: 'google-reviews', name: 'Google Reviews', connected: false }
+        ]
+      };
+
+      function loadSettingsState() {
+        try {
+          var stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
+          return stored ? JSON.parse(stored) : defaultSettings;
+        } catch (err) {
+          console.warn('Unable to load settings from localStorage', err);
+          return defaultSettings;
+        }
+      }
+
+      function saveSettingsState() {
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
+      }
+
+      function updateSettingsStatus(message) {
+        settingsStatus.textContent = message;
+        window.clearTimeout(window._settingsStatusTimeout);
+        window._settingsStatusTimeout = window.setTimeout(function () {
+          settingsStatus.textContent = 'All changes are saved automatically.';
+        }, 2200);
+      }
+
+      function applyDarkMode(enabled) {
+        document.body.classList.toggle('dark-mode', enabled);
+        settings.darkMode = enabled;
+      }
+
+      function renderPlatforms() {
+        if (!settings.platforms.length) {
+          platformList.innerHTML = '<div class="rounded-3xl border border-slate-200 bg-slate-50 p-6 text-slate-500 shadow-sm">No connected platforms yet. Add one to start syncing reviews.</div>';
+          return;
+        }
+        platformList.innerHTML = settings.platforms.map(function (platform) {
+          return '<div class="flex items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-slate-50 px-4 py-4 shadow-sm transition-soft hover:border-slate-300">' +
+            '<div>' +
+              '<p class="font-semibold text-slate-900">' + platform.name + '</p>' +
+              '<p class="text-sm text-slate-500">' + (platform.connected ? 'Connected' : 'Disconnected') + '</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-3">' +
+              '<label class="inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 shadow-sm">' +
+                '<input type="checkbox" data-action="toggle-platform" data-id="' + platform.id + '" ' + (platform.connected ? 'checked' : '') + ' class="mr-2 h-4 w-4 rounded border-slate-300 text-slate-900" />' +
+                (platform.connected ? 'Enabled' : 'Enable') +
+              '</label>' +
+              '<button type="button" data-action="remove-platform" data-id="' + platform.id + '" class="rounded-3xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 shadow-sm hover:bg-slate-50 transition-soft">Remove</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function syncUIFromSettings() {
+        notificationEmail.checked = !!settings.notifications.email;
+        notificationPush.checked = !!settings.notifications.push;
+        notificationSummary.checked = !!settings.notifications.weeklySummary;
+        profileName.value = settings.profile.name;
+        profileEmail.value = settings.profile.email;
+        profileRole.value = settings.profile.role;
+        profileTimezone.value = settings.profile.timezone;
+        darkModeToggle.checked = !!settings.darkMode;
+        applyDarkMode(settings.darkMode);
+        renderPlatforms();
+      }
+
+      function saveUISettings() {
+        settings.notifications.email = notificationEmail.checked;
+        settings.notifications.push = notificationPush.checked;
+        settings.notifications.weeklySummary = notificationSummary.checked;
+        settings.profile.name = profileName.value.trim() || 'ReviewIQ User';
+        settings.profile.email = profileEmail.value.trim() || 'user@reviewiq.com';
+        settings.profile.role = profileRole.value;
+        settings.profile.timezone = profileTimezone.value;
+        saveSettingsState();
+        updateSettingsStatus('Settings saved');
+      }
+
+      function handlePlatformAction(event) {
+        var button = event.target.closest('button');
+        var checkbox = event.target.closest('input[type="checkbox"]');
+        if (button && button.getAttribute('data-action') === 'remove-platform') {
+          var id = button.getAttribute('data-id');
+          settings.platforms = settings.platforms.filter(function (platform) { return platform.id !== id; });
+          saveSettingsState();
+          renderPlatforms();
+          updateSettingsStatus('Platform removed');
+          return;
+        }
+        if (checkbox && checkbox.getAttribute('data-action') === 'toggle-platform') {
+          var id = checkbox.getAttribute('data-id');
+          settings.platforms.forEach(function (platform) {
+            if (platform.id === id) platform.connected = checkbox.checked;
+          });
+          saveSettingsState();
+          renderPlatforms();
+          updateSettingsStatus('Platform settings saved');
+        }
+      }
+
+      function addPlatform(event) {
+        event.preventDefault();
+        var name = platformNameInput.value.trim();
+        if (!name) return;
+        var id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'platform-' + Date.now();
+        settings.platforms.push({ id: id + '-' + Date.now(), name: name, connected: true });
+        platformNameInput.value = '';
+        saveSettingsState();
+        renderPlatforms();
+        updateSettingsStatus('Platform added');
+      }
+
+      platformList.addEventListener('click', handlePlatformAction);
+      addPlatformForm.addEventListener('submit', addPlatform);
+      notificationEmail.addEventListener('change', saveUISettings);
+      notificationPush.addEventListener('change', saveUISettings);
+      notificationSummary.addEventListener('change', saveUISettings);
+      darkModeToggle.addEventListener('change', function () {
+        applyDarkMode(darkModeToggle.checked);
+        saveSettingsState();
+        updateSettingsStatus('Dark mode updated');
+      });
+      profileName.addEventListener('change', saveUISettings);
+      profileEmail.addEventListener('change', saveUISettings);
+      profileRole.addEventListener('change', saveUISettings);
+      profileTimezone.addEventListener('change', saveUISettings);
+      saveSettingsButton.addEventListener('click', function () {
+        saveUISettings();
+        showToast('Settings updated');
+      });
+
+      settings = loadSettingsState();
+      syncUIFromSettings();
+
+      // ── REVIEWS SECTION ────────────────────────────────────────────────────────────────
+      (function () {
+
+        // ─ Data ─────────────────────────────────────────────────────────────
+        var platforms  = ['Amazon','Flipkart','Shopify','Google Reviews','Myntra','Instagram'];
+        var names      = ['Kiran L.','Aarti R.','Shiv D.','Nikhil T.','Pooja S.','Rahul M.',
+                          'Priya K.','Amit V.','Sneha G.','Vikram P.','Meera J.','Arjun B.',
+                          'Divya N.','Ravi C.','Ananya H.','Suresh F.','Kavita W.','Deepak A.',
+                          'Nisha Y.','Rohit Z.','Sonia L.','Arun R.','Swati D.','Manoj T.',
+                          'Rekha S.','Sanjay M.','Preeti K.','Vivek V.','Asha G.','Gaurav P.'];
+        var positiveTexts = [
+          'Great product, delivery was fast and packaging secure.',
+          'Absolutely love this! Exceeded my expectations completely.',
+          'Very happy with the purchase. Will definitely buy again.',
+          'Excellent quality and prompt delivery. Highly recommend.',
+          'Best purchase I made this year. Outstanding value.',
+          'Product is exactly as described. Super satisfied.',
+          'Fast shipping and the item looks premium. Very pleased.',
+          'Amazing experience from order to delivery. 5 stars.',
+          'The quality is top-notch. Very sturdy and well-made.',
+          'Loved it! My whole family is happy with this product.'
+        ];
+        var neutralTexts = [
+          'Product is fine, but delivery date changed last minute.',
+          'Okay product for the price. Nothing extraordinary.',
+          'The product arrived okay, but the labels were unclear.',
+          'Decent quality. Could be better for the price point.',
+          'It works as expected. Nothing to complain about really.',
+          'Average product. Would consider alternatives next time.',
+          'Packaging was simple. Product itself is acceptable.',
+          'Good enough for casual use. Not premium but okay.',
+          'Delivery was on time. Product meets basic expectations.',
+          'Functional product. The color differs slightly from photos.'
+        ];
+        var negativeTexts = [
+          'Wrong size received and return instructions were confusing.',
+          'Product quality is poor. Disappointed with the purchase.',
+          'Delivery was very late. Customer support was unhelpful.',
+          'Item arrived damaged. The packaging was completely torn.',
+          'Not as described. Looks cheap compared to product photos.',
+          'Worst experience. Product stopped working after two days.',
+          'Return process is a nightmare. Will not buy again.',
+          'Very poor quality. Broke within a week of use.',
+          'Received wrong item. Still waiting for replacement.',
+          'Overpriced for the quality. Extremely disappointed.'
+        ];
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+        function rInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+        function fmtDate(d) {
+          var dt = new Date();
+          dt.setDate(dt.getDate() - d);
+          return dt.toISOString().split('T')[0];
+        }
+        function sentimentFor(r) { return r >= 4 ? 'Positive' : r === 3 ? 'Neutral' : 'Negative'; }
+        function textFor(s) {
+          return s === 'Positive' ? pick(positiveTexts)
+               : s === 'Neutral'  ? pick(neutralTexts)
+               : pick(negativeTexts);
+        }
+        function stars(r) { return '★'.repeat(r) + '☆'.repeat(5 - r); }
+
+        // Generate 100 reviews once
+        var ALL_REVIEWS = [];
+        for (var i = 0; i < 100; i++) {
+          var rating    = rInt(1, 5);
+          var sentiment = sentimentFor(rating);
+          ALL_REVIEWS.push({
+            id           : i + 1,
+            customerName : pick(names),
+            platform     : pick(platforms),
+            rating       : rating,
+            sentiment    : sentiment,
+            reviewText   : textFor(sentiment),
+            date         : fmtDate(rInt(0, 90))
+          });
+        }
+
+        // ─ State ────────────────────────────────────────────────────────────
+        var PAGE_SIZE    = 10;
+        var currentPage  = 1;
+        var filtered     = ALL_REVIEWS.slice();
+
+        // ─ DOM refs ──────────────────────────────────────────────────────────
+        var searchEl     = document.getElementById('rv-search');
+        var platEl       = document.getElementById('rv-filter-platform');
+        var ratingEl     = document.getElementById('rv-filter-rating');
+        var sentEl       = document.getElementById('rv-filter-sentiment');
+        var sortEl       = document.getElementById('rv-sort');
+        var tbody        = document.getElementById('rv-table-body');
+        var emptyEl      = document.getElementById('rv-empty');
+        var pageInfo     = document.getElementById('rv-page-info');
+        var pageNums     = document.getElementById('rv-page-numbers');
+        var prevBtn      = document.getElementById('rv-prev');
+        var nextBtn      = document.getElementById('rv-next');
+        var countBadge   = document.getElementById('rv-count-badge');
+
+        // ─ Sentiment badge HTML ───────────────────────────────────────────────
+        function sentimentBadge(s) {
+          var cls = s === 'Positive' ? 'bg-emerald-100 text-emerald-700'
+                  : s === 'Neutral'  ? 'bg-slate-100 text-slate-700'
+                  : 'bg-rose-100 text-rose-700';
+          return '<span class="rounded-full px-2.5 py-1 text-xs font-semibold uppercase ' + cls + '">' + s + '</span>';
+        }
+
+        // ─ Platform badge HTML ────────────────────────────────────────────────
+        function platformBadge(p) {
+          var colors = {
+            'Amazon':         'bg-amber-100 text-amber-700',
+            'Flipkart':       'bg-sky-100 text-sky-700',
+            'Shopify':        'bg-emerald-100 text-emerald-700',
+            'Google Reviews': 'bg-blue-100 text-blue-700',
+            'Myntra':         'bg-pink-100 text-pink-700',
+            'Instagram':      'bg-purple-100 text-purple-700'
+          };
+          var cls = colors[p] || 'bg-slate-100 text-slate-700';
+          return '<span class="rounded-full px-2.5 py-1 text-xs font-semibold ' + cls + '">' + p + '</span>';
+        }
+
+        // ─ Render table rows for current page ───────────────────────────────
+        function renderTable() {
+          var totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+          currentPage    = Math.min(currentPage, totalPages);
+          var start      = (currentPage - 1) * PAGE_SIZE;
+          var pageRows   = filtered.slice(start, start + PAGE_SIZE);
+
+          // Update count badge
+          countBadge.textContent = filtered.length + ' review' + (filtered.length !== 1 ? 's' : '');
+
+          // Show empty state
+          emptyEl.classList.toggle('hidden', pageRows.length > 0);
+          tbody.innerHTML = '';
+
+          pageRows.forEach(function (r) {
+            var tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition-all duration-150';
+            tr.innerHTML =
+              '<td class="px-5 py-3.5 text-slate-400 font-mono text-xs">' + r.id + '</td>' +
+              '<td class="px-5 py-3.5 font-medium text-slate-900 whitespace-nowrap">' + r.customerName + '</td>' +
+              '<td class="px-5 py-3.5">' + platformBadge(r.platform) + '</td>' +
+              '<td class="px-5 py-3.5 whitespace-nowrap">' +
+                '<span class="text-amber-500 tracking-tight">' + stars(r.rating) + '</span>' +
+                '<span class="ml-1.5 text-xs text-slate-500">' + r.rating + '/5</span>' +
+              '</td>' +
+              '<td class="px-5 py-3.5">' + sentimentBadge(r.sentiment) + '</td>' +
+              '<td class="px-5 py-3.5 text-slate-600 max-w-xs">' +
+                '<span title="' + r.reviewText.replace(/"/g, '&quot;') + '">' +
+                  (r.reviewText.length > 60 ? r.reviewText.slice(0, 60) + '…' : r.reviewText) +
+                '</span>' +
+              '</td>' +
+              '<td class="px-5 py-3.5 text-slate-500 whitespace-nowrap">' + r.date + '</td>';
+            tbody.appendChild(tr);
+          });
+
+          // Page info text
+          var from = filtered.length === 0 ? 0 : start + 1;
+          var to   = Math.min(start + PAGE_SIZE, filtered.length);
+          pageInfo.textContent = 'Showing ' + from + '–' + to + ' of ' + filtered.length + ' reviews';
+
+          // Prev / Next buttons
+          prevBtn.disabled = currentPage <= 1;
+          nextBtn.disabled = currentPage >= totalPages;
+
+          // Page number pills (show up to 5)
+          pageNums.innerHTML = '';
+          var maxPills  = 5;
+          var halfPills = Math.floor(maxPills / 2);
+          var startPg   = Math.max(1, currentPage - halfPills);
+          var endPg     = Math.min(totalPages, startPg + maxPills - 1);
+          if (endPg - startPg < maxPills - 1) startPg = Math.max(1, endPg - maxPills + 1);
+
+          for (var pg = startPg; pg <= endPg; pg++) {
+            var pill = document.createElement('button');
+            pill.textContent = pg;
+            pill.setAttribute('data-pg', pg);
+            var isActive = pg === currentPage;
+            pill.className = 'rounded-xl px-3 py-1.5 text-sm font-medium transition-soft ' +
+              (isActive ? 'bg-slate-900 text-white shadow-sm' : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50');
+            pill.addEventListener('click', function () {
+              currentPage = parseInt(this.getAttribute('data-pg'), 10);
+              renderTable();
+            });
+            pageNums.appendChild(pill);
+          }
+        }
+
+        // ─ Apply all filters and re-render ───────────────────────────────────────
+        function applyFilters() {
+          var q    = searchEl.value.trim().toLowerCase();
+          var plat = platEl.value;
+          var rat  = ratingEl.value;
+          var sent = sentEl.value;
+          var sort = sortEl.value;
+
+          filtered = ALL_REVIEWS.filter(function (r) {
+            if (q    && r.customerName.toLowerCase().indexOf(q) === -1
+                     && r.reviewText.toLowerCase().indexOf(q) === -1) return false;
+            if (plat && r.platform !== plat)                         return false;
+            if (rat  && r.rating   !== parseInt(rat, 10))            return false;
+            if (sent && r.sentiment !== sent)                        return false;
+            return true;
+          });
+
+          // Apply sorting
+          filtered.sort(function (a, b) {
+            var dateA = new Date(a.date);
+            var dateB = new Date(b.date);
+            return sort === 'newest' ? dateB - dateA : dateA - dateB;
+          });
+
+          currentPage = 1;
+          renderTable();
+        }
+
+        // ─ Wire filter controls ─────────────────────────────────────────────────
+        searchEl.addEventListener('input',  applyFilters);
+        platEl.addEventListener('change',   applyFilters);
+        ratingEl.addEventListener('change', applyFilters);
+        sentEl.addEventListener('change',   applyFilters);
+        sortEl.addEventListener('change',   applyFilters);
+
+        prevBtn.addEventListener('click', function () {
+          if (currentPage > 1) { currentPage--; renderTable(); }
+        });
+        nextBtn.addEventListener('click', function () {
+          var totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+          if (currentPage < totalPages) { currentPage++; renderTable(); }
+        });
+
+        // Initial render
+        renderTable();
+
+      })(); // end Reviews IIFE
+
+      // ── SENTIMENT ANALYSIS SECTION ───────────────────────────────────────
+      (function () {
+
+        // ─ Raw per-platform data ─────────────────────────────────────────────
+        // Each platform has: monthly positive/neutral/negative % arrays + keywords
+        var SA_DATA = {
+          'Amazon':         { pos:[65,68,70,69,72,71], neu:[22,20,18,20,17,18], neg:[13,12,12,11,11,11],
+                              kw:[{w:'delivery',s:'Negative',c:210},{w:'fast',s:'Positive',c:180},{w:'quality',s:'Positive',c:160},{w:'packaging',s:'Negative',c:140},{w:'love',s:'Positive',c:130},{w:'broken',s:'Negative',c:90},{w:'excellent',s:'Positive',c:170},{w:'return',s:'Negative',c:80},{w:'great',s:'Positive',c:200},{w:'wrong',s:'Negative',c:60}] },
+          'Flipkart':       { pos:[60,62,64,63,66,65], neu:[25,24,22,23,21,22], neg:[15,14,14,14,13,13],
+                              kw:[{w:'late',s:'Negative',c:130},{w:'good',s:'Positive',c:110},{w:'damaged',s:'Negative',c:90},{w:'value',s:'Positive',c:140},{w:'service',s:'Neutral',c:100},{w:'refund',s:'Negative',c:70},{w:'happy',s:'Positive',c:120},{w:'slow',s:'Negative',c:80},{w:'recommend',s:'Positive',c:95},{w:'size',s:'Negative',c:55}] },
+          'Shopify':        { pos:[70,72,74,73,76,75], neu:[18,17,16,17,15,15], neg:[12,11,10,10,9,10],
+                              kw:[{w:'smooth',s:'Positive',c:95},{w:'checkout',s:'Positive',c:88},{w:'issue',s:'Negative',c:72},{w:'perfect',s:'Positive',c:110},{w:'shipping',s:'Neutral',c:99},{w:'color',s:'Neutral',c:60},{w:'easy',s:'Positive',c:130},{w:'confusing',s:'Negative',c:45},{w:'beautiful',s:'Positive',c:85},{w:'missing',s:'Negative',c:50}] },
+          'Google Reviews': { pos:[58,60,61,62,64,63], neu:[24,23,22,21,20,21], neg:[18,17,17,17,16,16],
+                              kw:[{w:'recommend',s:'Positive',c:145},{w:'rude',s:'Negative',c:60},{w:'helpful',s:'Positive',c:120},{w:'slow',s:'Negative',c:88},{w:'clean',s:'Positive',c:74},{w:'price',s:'Neutral',c:95},{w:'average',s:'Neutral',c:66},{w:'poor',s:'Negative',c:78},{w:'friendly',s:'Positive',c:110},{w:'waiting',s:'Negative',c:52}] },
+          'Myntra':         { pos:[67,69,70,70,73,72], neu:[20,19,18,18,16,17], neg:[13,12,12,12,11,11],
+                              kw:[{w:'fabric',s:'Positive',c:140},{w:'fit',s:'Neutral',c:130},{w:'color',s:'Positive',c:115},{w:'stitching',s:'Negative',c:70},{w:'style',s:'Positive',c:160},{w:'return',s:'Negative',c:90},{w:'trendy',s:'Positive',c:100},{w:'faded',s:'Negative',c:55},{w:'comfortable',s:'Positive',c:125},{w:'sizing',s:'Negative',c:80}] },
+          'Instagram':      { pos:[72,74,75,76,78,77], neu:[17,16,15,14,14,14], neg:[11,10,10,10,8,9],
+                              kw:[{w:'love',s:'Positive',c:190},{w:'amazing',s:'Positive',c:175},{w:'aesthetic',s:'Positive',c:140},{w:'overpriced',s:'Negative',c:65},{w:'cute',s:'Positive',c:155},{w:'influencer',s:'Neutral',c:80},{w:'quality',s:'Positive',c:130},{w:'hype',s:'Neutral',c:70},{w:'disappointed',s:'Negative',c:50},{w:'repurchase',s:'Positive',c:110}] }
+        };
+
+        // Aggregate (all platforms average)
+        var ALL_AGG = (function () {
+          var keys = Object.keys(SA_DATA);
+          var months = 6;
+          var pos = [], neu = [], neg = [];
+          for (var m = 0; m < months; m++) {
+            var tp = 0, tn = 0, tng = 0;
+            keys.forEach(function (k) { tp += SA_DATA[k].pos[m]; tn += SA_DATA[k].neu[m]; tng += SA_DATA[k].neg[m]; });
+            pos.push(Math.round(tp / keys.length));
+            neu.push(Math.round(tn / keys.length));
+            neg.push(Math.round(tng / keys.length));
+          }
+          // merge keywords by word
+          var kwMap = {};
+          keys.forEach(function (k) {
+            SA_DATA[k].kw.forEach(function (kw) {
+              if (!kwMap[kw.w]) kwMap[kw.w] = { w: kw.w, s: kw.s, c: 0 };
+              kwMap[kw.w].c += kw.c;
+            });
+          });
+          var kw = Object.values(kwMap).sort(function (a, b) { return b.c - a.c; }).slice(0, 10);
+          return { pos: pos, neu: neu, neg: neg, kw: kw };
+        })();
+
+        var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        var TOOLTIP_STYLE = { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#cbd5e1' };
+
+        // ─ Chart registry: destroy before re-creating ────────────────────────
+        var _charts = {};
+        function makeChart(id, config) {
+          var canvas = document.getElementById(id);
+          if (!canvas) return;
+          if (_charts[id]) { _charts[id].destroy(); }
+          _charts[id] = new Chart(canvas.getContext('2d'), config);
+        }
+
+        // ─ Render all charts + KPIs for a given dataset ─────────────────────
+        function render(data) {
+          var lastPos = data.pos[data.pos.length - 1];
+          var lastNeu = data.neu[data.neu.length - 1];
+          var lastNeg = data.neg[data.neg.length - 1];
+
+          // KPI numbers + bars
+          document.getElementById('sa-kpi-pos').textContent = lastPos + '%';
+          document.getElementById('sa-kpi-neu').textContent = lastNeu + '%';
+          document.getElementById('sa-kpi-neg').textContent = lastNeg + '%';
+          document.getElementById('sa-bar-pos').style.width = lastPos + '%';
+          document.getElementById('sa-bar-neu').style.width = lastNeu + '%';
+          document.getElementById('sa-bar-neg').style.width = lastNeg + '%';
+
+          // 1. Doughnut — Sentiment Distribution
+          makeChart('sa-donut', {
+            type: 'doughnut',
+            data: {
+              labels: ['Positive', 'Neutral', 'Negative'],
+              datasets: [{
+                data: [lastPos, lastNeu, lastNeg],
+                backgroundColor: ['#10b981', '#f59e0b', '#f43f5e'],
+                borderWidth: 0,
+                hoverOffset: 8
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false, cutout: '62%',
+              plugins: {
+                legend: { position: 'bottom', labels: { color: '#475569', boxWidth: 12, padding: 16 } },
+                tooltip: TOOLTIP_STYLE
+              }
+            }
+          });
+
+          // 2. Positive Trend Line
+          makeChart('sa-pos-trend', {
+            type: 'line',
+            data: {
+              labels: MONTHS,
+              datasets: [{
+                label: 'Positive %',
+                data: data.pos,
+                fill: true,
+                backgroundColor: 'rgba(16,185,129,0.12)',
+                borderColor: '#10b981',
+                tension: 0.4,
+                pointBackgroundColor: '#059669',
+                pointRadius: 5
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: TOOLTIP_STYLE },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                y: { min: 40, max: 100, grid: { color: 'rgba(148,163,184,0.15)' }, ticks: { color: '#64748b', callback: function(v){ return v+'%'; } } }
+              }
+            }
+          });
+
+          // 3. Negative Trend Line
+          makeChart('sa-neg-trend', {
+            type: 'line',
+            data: {
+              labels: MONTHS,
+              datasets: [{
+                label: 'Negative %',
+                data: data.neg,
+                fill: true,
+                backgroundColor: 'rgba(244,63,94,0.12)',
+                borderColor: '#f43f5e',
+                tension: 0.4,
+                pointBackgroundColor: '#e11d48',
+                pointRadius: 5
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: TOOLTIP_STYLE },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                y: { min: 0, max: 40, grid: { color: 'rgba(148,163,184,0.15)' }, ticks: { color: '#64748b', callback: function(v){ return v+'%'; } } }
+              }
+            }
+          });
+
+          // 4. Monthly Sentiment Comparison Bar
+          makeChart('sa-comparison', {
+            type: 'bar',
+            data: {
+              labels: MONTHS,
+              datasets: [
+                { label: 'Positive',  data: data.pos, backgroundColor: '#10b981', borderRadius: 6, borderSkipped: false },
+                { label: 'Neutral',   data: data.neu, backgroundColor: '#f59e0b', borderRadius: 6, borderSkipped: false },
+                { label: 'Negative',  data: data.neg, backgroundColor: '#f43f5e', borderRadius: 6, borderSkipped: false }
+              ]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { color: '#475569', boxWidth: 12, padding: 14 } },
+                tooltip: TOOLTIP_STYLE
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748b' } },
+                y: { grid: { color: 'rgba(148,163,184,0.15)' }, ticks: { color: '#64748b', callback: function(v){ return v+'%'; } } }
+              }
+            }
+          });
+
+          // 5. Keywords
+          var kwEl = document.getElementById('sa-keywords');
+          kwEl.innerHTML = '';
+          var maxCount = data.kw[0] ? data.kw[0].c : 1;
+          data.kw.forEach(function (kw) {
+            var ratio   = kw.c / maxCount;
+            var size    = ratio > 0.75 ? 'text-lg px-4 py-1.5' : ratio > 0.45 ? 'text-sm px-3 py-1' : 'text-xs px-2.5 py-0.5';
+            var color   = kw.s === 'Positive' ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                        : kw.s === 'Negative' ? 'bg-rose-100 text-rose-800 border-rose-200'
+                        : 'bg-amber-100 text-amber-800 border-amber-200';
+            var span    = document.createElement('span');
+            span.className = 'rounded-full border font-semibold cursor-default select-none transition-soft hover:shadow-md ' + size + ' ' + color;
+            span.title  = kw.s + ' · ' + kw.c + ' mentions';
+            span.textContent = kw.w;
+            kwEl.appendChild(span);
+          });
+        }
+
+        // ─ Platform filter wiring ────────────────────────────────────────────
+        var saPlat = document.getElementById('sa-platform');
+        if (saPlat) {
+          saPlat.addEventListener('change', function () {
+            var val = saPlat.value;
+            render(val === 'all' ? ALL_AGG : SA_DATA[val]);
+          });
+        }
+
+        // ─ Also re-render when Sentiment Analysis nav tab is clicked ─────────
+        // so charts draw correctly after being hidden on first load
+        var sentNavBtn = Array.from(document.querySelectorAll('nav button[data-target]'))
+          .find(function (b) { return b.getAttribute('data-target') === 'sentiment-section'; });
+        if (sentNavBtn) {
+          sentNavBtn.addEventListener('click', function () {
+            var val = saPlat ? saPlat.value : 'all';
+            render(val === 'all' ? ALL_AGG : SA_DATA[val]);
+          });
+        }
+
+        // Initial render
+        render(ALL_AGG);
+
+      })(); // end Sentiment IIFE
+
+      // ── PRODUCT INSIGHTS SECTION ───────────────────────────────────────
+      (function () {
+
+        // ─ 20 Products ────────────────────────────────────────────────────────
+        var PRODUCTS = [
+          { id:1,  productName:'ErgoMax Office Chair',        category:'Furniture',   averageRating:4.6, reviewCount:1240, complaintCount:38,  trendStatus:'up'     },
+          { id:2,  productName:'CloudStep Running Shoes',      category:'Footwear',    averageRating:4.4, reviewCount:980,  complaintCount:52,  trendStatus:'up'     },
+          { id:3,  productName:'NovaSkin Face Serum',          category:'Skincare',    averageRating:4.1, reviewCount:760,  complaintCount:91,  trendStatus:'down'   },
+          { id:4,  productName:'BrightLux LED Desk Lamp',      category:'Electronics', averageRating:4.7, reviewCount:530,  complaintCount:14,  trendStatus:'up'     },
+          { id:5,  productName:'AquaPure Water Bottle',        category:'Kitchen',     averageRating:3.9, reviewCount:870,  complaintCount:120, trendStatus:'down'   },
+          { id:6,  productName:'UrbanGrip Laptop Bag',         category:'Accessories', averageRating:4.3, reviewCount:640,  complaintCount:43,  trendStatus:'up'     },
+          { id:7,  productName:'SleepWell Memory Pillow',      category:'Bedding',     averageRating:4.5, reviewCount:1120, complaintCount:29,  trendStatus:'up'     },
+          { id:8,  productName:'FlexFit Yoga Mat',             category:'Fitness',     averageRating:4.2, reviewCount:490,  complaintCount:67,  trendStatus:'stable' },
+          { id:9,  productName:'PureBreeze Air Purifier',      category:'Appliances',  averageRating:3.7, reviewCount:320,  complaintCount:148, trendStatus:'down'   },
+          { id:10, productName:'QuickCharge Power Bank',       category:'Electronics', averageRating:4.5, reviewCount:1450, complaintCount:55,  trendStatus:'up'     },
+          { id:11, productName:'CozyWear Thermal Jacket',      category:'Clothing',    averageRating:4.3, reviewCount:710,  complaintCount:39,  trendStatus:'up'     },
+          { id:12, productName:'SmartGrip Phone Stand',        category:'Accessories', averageRating:4.0, reviewCount:380,  complaintCount:72,  trendStatus:'stable' },
+          { id:13, productName:'GlowUp Vitamin Supplement',    category:'Health',      averageRating:3.8, reviewCount:560,  complaintCount:103, trendStatus:'down'   },
+          { id:14, productName:'SwiftBrew Coffee Maker',       category:'Kitchen',     averageRating:4.6, reviewCount:890,  complaintCount:21,  trendStatus:'up'     },
+          { id:15, productName:'ActiveWear Sports Shorts',     category:'Clothing',    averageRating:4.1, reviewCount:430,  complaintCount:58,  trendStatus:'stable' },
+          { id:16, productName:'EcoPack Storage Boxes',        category:'Home',        averageRating:4.4, reviewCount:320,  complaintCount:18,  trendStatus:'up'     },
+          { id:17, productName:'SoundWave Bluetooth Speaker',  category:'Electronics', averageRating:4.7, reviewCount:1680, complaintCount:33,  trendStatus:'up'     },
+          { id:18, productName:'ToneTight Resistance Bands',   category:'Fitness',     averageRating:4.2, reviewCount:275,  complaintCount:44,  trendStatus:'stable' },
+          { id:19, productName:'ClearVision Screen Cleaner',   category:'Accessories', averageRating:3.6, reviewCount:190,  complaintCount:87,  trendStatus:'down'   },
+          { id:20, productName:'ZenBreath Essential Oils',     category:'Wellness',    averageRating:4.0, reviewCount:340,  complaintCount:61,  trendStatus:'stable' }
+        ];
+
+        // ─ DOM refs ──────────────────────────────────────────────────────────
+        var sortEl      = document.getElementById('pi-sort');
+        var gridEl      = document.getElementById('pi-grid');
+        var avgRatingEl = document.getElementById('pi-avg-rating');
+        var totalCmpEl  = document.getElementById('pi-total-complaints');
+        var piChart     = null;
+
+        // ─ Compute + display KPIs ───────────────────────────────────────────
+        (function () {
+          var avg = PRODUCTS.reduce(function (s, p) { return s + p.averageRating; }, 0) / PRODUCTS.length;
+          var totalC = PRODUCTS.reduce(function (s, p) { return s + p.complaintCount; }, 0);
+          if (avgRatingEl) avgRatingEl.textContent = avg.toFixed(1);
+          if (totalCmpEl)  totalCmpEl.textContent  = totalC.toLocaleString();
+        })();
+
+        // ─ Trend icon HTML ───────────────────────────────────────────────────
+        function trendBadge(t) {
+          if (t === 'up')     return '<span class="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">▲ Trending Up</span>';
+          if (t === 'down')   return '<span class="inline-flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 text-xs font-semibold text-rose-700">▼ Trending Down</span>';
+          return '<span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">● Stable</span>';
+        }
+
+        // Rating colour
+        function ratingColor(r) {
+          return r >= 4.5 ? 'text-emerald-600' : r >= 4.0 ? 'text-amber-500' : 'text-rose-500';
+        }
+
+        // ─ Render product cards ────────────────────────────────────────────────
+        function renderCards(list) {
+          if (!gridEl) return;
+          gridEl.innerHTML = '';
+          list.forEach(function (p) {
+            var card = document.createElement('article');
+            card.className = 'glass-card rounded-3xl border border-slate-200 p-5 shadow-sm hover-elevate transition-soft flex flex-col gap-4';
+            card.innerHTML =
+              '<div class="flex items-start justify-between gap-2">' +
+                '<div>' +
+                  '<p class="text-xs font-semibold uppercase tracking-widest text-slate-400">' + p.category + '</p>' +
+                  '<h4 class="mt-1 font-semibold text-slate-900 leading-snug">' + p.productName + '</h4>' +
+                '</div>' +
+                trendBadge(p.trendStatus) +
+              '</div>' +
+              '<div class="flex items-end justify-between">' +
+                '<div>' +
+                  '<p class="text-xs text-slate-500">Avg. Rating</p>' +
+                  '<p class="text-2xl font-semibold ' + ratingColor(p.averageRating) + '">' + p.averageRating.toFixed(1) + ' <span class="text-amber-400 text-lg">★</span></p>' +
+                '</div>' +
+                '<div class="text-right">' +
+                  '<p class="text-xs text-slate-500">Reviews</p>' +
+                  '<p class="text-lg font-semibold text-slate-900">' + p.reviewCount.toLocaleString() + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 flex items-center justify-between">' +
+                '<p class="text-xs text-slate-500">Complaints</p>' +
+                '<p class="text-sm font-semibold ' + (p.complaintCount > 80 ? 'text-rose-600' : p.complaintCount > 40 ? 'text-amber-600' : 'text-emerald-600') + '">' + p.complaintCount + '</p>' +
+              '</div>';
+            gridEl.appendChild(card);
+          });
+        }
+
+        // ─ Sort + render chart + render cards ───────────────────────────────
+        function applySort() {
+          var key = sortEl ? sortEl.value : 'rating-desc';
+          var sorted = PRODUCTS.slice().sort(function (a, b) {
+            if (key === 'rating-desc')    return b.averageRating - a.averageRating;
+            if (key === 'rating-asc')     return a.averageRating - b.averageRating;
+            if (key === 'complaints-desc') return b.complaintCount - a.complaintCount;
+            return 0;
+          });
+          renderCards(sorted);
+          renderChart(sorted);
+        }
+
+        // ─ Chart: top 10 by reviewCount ───────────────────────────────────────
+        function renderChart(sorted) {
+          var top10 = PRODUCTS.slice()
+            .sort(function (a, b) { return b.reviewCount - a.reviewCount; })
+            .slice(0, 10);
+
+          var labels     = top10.map(function (p) {
+            return p.productName.length > 18 ? p.productName.slice(0, 16) + '…' : p.productName;
+          });
+          var ratings    = top10.map(function (p) { return p.averageRating; });
+          var complaints = top10.map(function (p) { return p.complaintCount; });
+
+          var canvas = document.getElementById('pi-chart');
+          if (!canvas) return;
+          if (piChart) { piChart.destroy(); }
+
+          piChart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: 'Avg Rating',
+                  data: ratings,
+                  backgroundColor: '#f59e0b',
+                  borderRadius: 6,
+                  borderSkipped: false,
+                  yAxisID: 'yRating'
+                },
+                {
+                  label: 'Complaints',
+                  data: complaints,
+                  backgroundColor: '#f43f5e',
+                  borderRadius: 6,
+                  borderSkipped: false,
+                  yAxisID: 'yComplaints'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { color: '#475569', boxWidth: 12, padding: 14 } },
+                tooltip: { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#cbd5e1' }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748b', maxRotation: 35 } },
+                yRating: {
+                  position: 'left',
+                  min: 0, max: 5,
+                  grid: { color: 'rgba(148,163,184,0.15)' },
+                  ticks: { color: '#f59e0b', callback: function (v) { return v + '★'; } },
+                  title: { display: true, text: 'Rating', color: '#94a3b8', font: { size: 11 } }
+                },
+                yComplaints: {
+                  position: 'right',
+                  grid: { display: false },
+                  ticks: { color: '#f43f5e' },
+                  title: { display: true, text: 'Complaints', color: '#94a3b8', font: { size: 11 } }
+                }
+              }
+            }
+          });
+        }
+
+        // ─ Wire sort control + re-render on tab click ───────────────────────
+        if (sortEl) sortEl.addEventListener('change', applySort);
+
+        var prodNavBtn = Array.from(document.querySelectorAll('nav button[data-target]'))
+          .find(function (b) { return b.getAttribute('data-target') === 'products-section'; });
+        if (prodNavBtn) prodNavBtn.addEventListener('click', applySort);
+
+        // Initial render
+        applySort();
+
+      })(); // end Product Insights IIFE
+
+      // ── COMPETITOR INSIGHTS SECTION ─────────────────────────────────────
+      (function () {
+
+        var MY_RATING    = 4.2;
+        var MY_SENTIMENT = 68;
+        var TT = { backgroundColor: '#0f172a', titleColor: '#fff', bodyColor: '#cbd5e1' };
+
+        // ─ 10 Competitors ──────────────────────────────────────────────────
+        var COMPETITORS = [
+          { competitorName:'TrustDeals',      averageRating:4.5, reviewVolume:22100, sentimentScore:78, marketPosition:1,  trend:'+9%'  },
+          { competitorName:'BrandX Pro',       averageRating:4.3, reviewVolume:18400, sentimentScore:71, marketPosition:2,  trend:'+5%'  },
+          { competitorName:'PremiumGoods',     averageRating:4.4, reviewVolume:16900, sentimentScore:74, marketPosition:2,  trend:'+4%'  },
+          { competitorName:'DirectBuy',        averageRating:4.2, reviewVolume:13700, sentimentScore:69, marketPosition:3,  trend:'+3%'  },
+          { competitorName:'ShopMart Elite',   averageRating:4.1, reviewVolume:14200, sentimentScore:65, marketPosition:3,  trend:'+2%'  },
+          { competitorName:'SwiftShop',        averageRating:4.0, reviewVolume:11300, sentimentScore:63, marketPosition:4,  trend:'+1%'  },
+          { competitorName:'TopChoice Store',  averageRating:4.6, reviewVolume:25600, sentimentScore:80, marketPosition:1,  trend:'+11%' },
+          { competitorName:'QuickBuy Store',   averageRating:3.9, reviewVolume:9800,  sentimentScore:58, marketPosition:4,  trend:'-3%'  },
+          { competitorName:'MegaMart Online',  averageRating:3.8, reviewVolume:8400,  sentimentScore:55, marketPosition:6,  trend:'-4%'  },
+          { competitorName:'ValueMart',        averageRating:3.7, reviewVolume:7600,  sentimentScore:52, marketPosition:5,  trend:'-6%'  }
+        ];
+
+        // ─ Populate KPI cards ──────────────────────────────────────────────
+        (function () {
+          var top  = COMPETITORS.slice().sort(function (a, b) { return b.averageRating - a.averageRating; })[0];
+          var avgS = Math.round(COMPETITORS.reduce(function (s, c) { return s + c.sentimentScore; }, 0) / COMPETITORS.length);
+          var topRatingEl   = document.getElementById('ci-top-rating');
+          var topNameEl     = document.getElementById('ci-top-name');
+          var avgSentEl     = document.getElementById('ci-avg-sentiment');
+          if (topRatingEl) topRatingEl.textContent = top.averageRating.toFixed(1) + ' ★';
+          if (topNameEl)   topNameEl.textContent   = top.competitorName;
+          if (avgSentEl)   avgSentEl.textContent   = avgS + '%';
+        })();
+
+        // ─ Chart registry ─────────────────────────────────────────────────────
+        var _ciCharts = {};
+        function makeChart(id, config) {
+          var canvas = document.getElementById(id);
+          if (!canvas) return;
+          if (_ciCharts[id]) _ciCharts[id].destroy();
+          _ciCharts[id] = new Chart(canvas.getContext('2d'), config);
+        }
+
+        // ─ Build a colour array: highlight ReviewIQ bar distinctly ─────────────
+        function barColors(labels, competitorColor, myColor) {
+          return labels.map(function (l) { return l === 'ReviewIQ' ? myColor : competitorColor; });
+        }
+
+        // ─ Render both charts from a sorted list ────────────────────────────
+        function renderCharts(list) {
+          // Prepend ReviewIQ as the reference entry
+          var allEntries = [{ competitorName:'ReviewIQ', averageRating: MY_RATING, sentimentScore: MY_SENTIMENT }].concat(list);
+          var labels     = allEntries.map(function (c) { return c.competitorName; });
+          var ratings    = allEntries.map(function (c) { return c.averageRating; });
+          var sentiments = allEntries.map(function (c) { return c.sentimentScore; });
+
+          // Rating chart
+          makeChart('ci-rating-chart', {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Avg Rating',
+                data: ratings,
+                backgroundColor: barColors(labels, '#94a3b8', '#0ea5e9'),
+                borderRadius: 6,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: TT },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748b', maxRotation: 35 } },
+                y: {
+                  min: 3, max: 5,
+                  grid: { color: 'rgba(148,163,184,0.15)' },
+                  ticks: { color: '#64748b', callback: function (v) { return v + '★'; } }
+                }
+              }
+            }
+          });
+
+          // Sentiment chart
+          makeChart('ci-sentiment-chart', {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [{
+                label: 'Sentiment Score %',
+                data: sentiments,
+                backgroundColor: barColors(labels, '#a78bfa', '#10b981'),
+                borderRadius: 6,
+                borderSkipped: false
+              }]
+            },
+            options: {
+              responsive: true, maintainAspectRatio: false,
+              plugins: { legend: { display: false }, tooltip: TT },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#64748b', maxRotation: 35 } },
+                y: {
+                  min: 40, max: 100,
+                  grid: { color: 'rgba(148,163,184,0.15)' },
+                  ticks: { color: '#64748b', callback: function (v) { return v + '%'; } }
+                }
+              }
+            }
+          });
+        }
+
+        // ─ Render comparison table ───────────────────────────────────────────
+        function renderTable(list) {
+          var tbody = document.getElementById('ci-table-body');
+          if (!tbody) return;
+          tbody.innerHTML = '';
+          list.forEach(function (c, idx) {
+            var ratingDiff   = (c.averageRating - MY_RATING).toFixed(1);
+            var sentDiff     = c.sentimentScore - MY_SENTIMENT;
+            var ratingVs     = ratingDiff >= 0
+              ? '<span class="text-rose-600 font-semibold">▲ +' + ratingDiff + '</span>'
+              : '<span class="text-emerald-600 font-semibold">▼ ' + ratingDiff + '</span>';
+            var sentVs       = sentDiff >= 0
+              ? '<span class="text-rose-600 font-semibold">▲ +' + sentDiff + '%</span>'
+              : '<span class="text-emerald-600 font-semibold">▼ ' + sentDiff + '%</span>';
+            var vsHtml       = ratingVs + ' rating &nbsp; ' + sentVs + ' sentiment';
+
+            var posBadgeCls  = c.marketPosition <= 2 ? 'bg-emerald-100 text-emerald-700'
+                             : c.marketPosition <= 4 ? 'bg-amber-100 text-amber-700'
+                             : 'bg-rose-100 text-rose-700';
+
+            var trendCls     = c.trend.startsWith('+') ? 'text-emerald-600' : 'text-rose-600';
+
+            var ratingBarPct = Math.round((c.averageRating / 5) * 100);
+            var sentBarPct   = c.sentimentScore;
+
+            var tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition-soft';
+            tr.innerHTML =
+              '<td class="px-5 py-4 font-mono text-xs text-slate-400">' + (idx + 1) + '</td>' +
+              '<td class="px-5 py-4">' +
+                '<p class="font-semibold text-slate-900">' + c.competitorName + '</p>' +
+                '<p class="text-xs ' + trendCls + ' font-medium mt-0.5">' + c.trend + ' this month</p>' +
+              '</td>' +
+              '<td class="px-5 py-4">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="font-semibold text-amber-500">' + c.averageRating.toFixed(1) + '★</span>' +
+                  '<div class="w-20 h-1.5 rounded-full bg-slate-100 overflow-hidden">' +
+                    '<div class="h-1.5 rounded-full bg-amber-400" style="width:' + ratingBarPct + '%"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="px-5 py-4 text-slate-700">' + c.reviewVolume.toLocaleString() + '</td>' +
+              '<td class="px-5 py-4">' +
+                '<div class="flex items-center gap-2">' +
+                  '<span class="font-semibold text-emerald-600">' + c.sentimentScore + '%</span>' +
+                  '<div class="w-20 h-1.5 rounded-full bg-slate-100 overflow-hidden">' +
+                    '<div class="h-1.5 rounded-full bg-emerald-400" style="width:' + sentBarPct + '%"></div>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="px-5 py-4">' +
+                '<span class="rounded-full px-2.5 py-1 text-xs font-semibold ' + posBadgeCls + '">#' + c.marketPosition + '</span>' +
+              '</td>' +
+              '<td class="px-5 py-4 text-sm">' + vsHtml + '</td>';
+            tbody.appendChild(tr);
+          });
+        }
+
+        // ─ Apply sort ────────────────────────────────────────────────────────────
+        function applySort() {
+          var key    = document.getElementById('ci-sort');
+          var sortBy = key ? key.value : 'rating-desc';
+          var sorted = COMPETITORS.slice().sort(function (a, b) {
+            if (sortBy === 'rating-desc')    return b.averageRating   - a.averageRating;
+            if (sortBy === 'rating-asc')     return a.averageRating   - b.averageRating;
+            if (sortBy === 'volume-desc')    return b.reviewVolume    - a.reviewVolume;
+            if (sortBy === 'sentiment-desc') return b.sentimentScore  - a.sentimentScore;
+            if (sortBy === 'position-asc')   return a.marketPosition  - b.marketPosition;
+            return 0;
+          });
+          renderTable(sorted);
+          renderCharts(sorted);
+        }
+
+        // ─ Wire controls + tab re-render ──────────────────────────────────────
+        var ciSortEl = document.getElementById('ci-sort');
+        if (ciSortEl) ciSortEl.addEventListener('change', applySort);
+
+        var ciNavBtn = Array.from(document.querySelectorAll('nav button[data-target]'))
+          .find(function (b) { return b.getAttribute('data-target') === 'competitors-section'; });
+        if (ciNavBtn) ciNavBtn.addEventListener('click', applySort);
+
+        // Initial render
+        applySort();
+
+      })(); // end Competitor Insights IIFE
+
+    }); // end DOMContentLoaded
+  </script>
+</body>
+</html>
